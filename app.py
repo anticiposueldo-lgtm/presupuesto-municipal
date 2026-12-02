@@ -1270,7 +1270,7 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
         </table>
     </div>
     """
-    st.markdown(html_control_mod, unsafe_allow_html=True)
+    st.markdown("\n".join(line.lstrip() for line in html_control_mod.splitlines()), unsafe_allow_html=True)
 
     rec_ok = True
     if usa_recurso:
