@@ -94,7 +94,7 @@ def leer_datos_gsheet(param_url_o_gid):
     return df_vacio
 
 # URL de tu Webhook de Google Apps Script para escritura real
-URL_WEBHOOK_GSHEET = "https://script.google.com/macros/s/AKfycbwOfDQPZ2b62zMIESSkUcyvZIB2_JzpBD85ORXZXFx0pmccK5ChZcl8OKH4za6xTDkq/exec"
+URL_WEBHOOK_GSHEET = "https://script.google.com/macros/s/AKfycbwbDERgC3D_XMBWqgbsL3HupSV5vW-vAfxel9-RzfJT2rDzQ8rNA-6yBtd_ETr79bwM/exec"
 
 def guardar_fila_gsheet(pestana, nuevo_dict):
     if pestana in st.session_state["db_local_backup"]:
