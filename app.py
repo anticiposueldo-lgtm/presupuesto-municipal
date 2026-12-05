@@ -2702,12 +2702,12 @@ elif opcion_menu == "🔄 COMPARATIVO E HISTÓRICO":
 # SECCIÓN 21: REPORTE DE EJECUCIÓN OFICIAL (TODAS LAS SOLAPAS + NUEVAS)
 # =====================================================================
 elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
-    LOGO_MUNI_SUNCHALES = "https://munidigital.com/MuniDigitalCore/munidigitalcdn/configuracion_municipio/11/137/80f7fa178e884a8688cace07931e3ba1.png"
+    LOGO_MUNI_SUNCHALES = "https://upload.wikimedia.org/wikipedia/commons/f/fd/Escudo_de_la_Ciudad_de_Sunchales.jpg"
 
     st.markdown(
         f"""
         <div style="display:flex; align-items:center; gap:14px; padding:8px 12px; border:1px solid #d1d5db; border-radius:6px; background-color:#ffffff; margin-bottom:10px;">
-            <img src="{LOGO_MUNI_SUNCHALES}" alt="Municipalidad de Sunchales" style="height:48px; width:auto; object-fit:contain;" onerror="this.style.display='none';">
+            <img src="{LOGO_MUNI_SUNCHALES}" alt="Escudo Municipalidad de Sunchales" style="height:48px; width:auto; object-fit:contain;" onerror="this.style.display='none';">
             <div>
                 <div style="font-size:18px; font-weight:bold; color:#111827; line-height:1.2;">Municipalidad de Sunchales — Reportes Oficiales</div>
                 <div style="font-size:12px; color:#4b5563;">Ejecución Presupuestaria, Recursos y Cuentas Presupuestarias</div>
@@ -2807,7 +2807,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                     <table class="t-hdr">
                         <tr>
                             <td style="width: 25%; text-align: left; font-size: 10px;">
-                                <img src="{LOGO_MUNI_SUNCHALES}" alt="Municipalidad de Sunchales" style="height:28px; width:auto; vertical-align:middle; margin-right:6px;" onerror="this.style.display='none';">
+                                <img src="{LOGO_MUNI_SUNCHALES}" alt="Escudo Municipalidad de Sunchales" style="height:28px; width:auto; vertical-align:middle; margin-right:6px;" onerror="this.style.display='none';">
                                 <span style="display:inline-block; vertical-align:middle;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Presupuesto Municipal - Año 2026</span></span>
                             </td>
                             <td style="width: 50%; text-align: center;"><b>{titulo}</b><br><small>{subtitulo}</small></td>
@@ -3014,7 +3014,10 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                     <div style="border: 1px solid #000; padding: 0px; border-radius: 2px; background-color: #fff; font-family: Arial, sans-serif;">
                         <table style="width: 100%; border-collapse: collapse;">
                             <tr>
-                                <td style="width: 25%; font-size: 11px; padding: 15px; border-right: 1px solid #000; text-align: left;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 9px; color: #777;">Ejecución de Egresos - Año 2026</span></td>
+                                <td style="width: 25%; font-size: 11px; padding: 15px; border-right: 1px solid #000; text-align: left;">
+                                    <img src="{LOGO_MUNI_SUNCHALES}" alt="Escudo Municipalidad de Sunchales" style="height:28px; width:auto; vertical-align:middle; margin-right:6px;" onerror="this.style.display='none';">
+                                    <span style="display:inline-block; vertical-align:middle;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 9px; color: #777;">Ejecución de Egresos - Año 2026</span></span>
+                                </td>
                                 <td style="width: 50%; text-align: center; padding: 15px; border-right: 1px solid #000; vertical-align: middle;"><h2 style="margin: 0; font-size: 16px; font-weight: bold;">REPORTE DE EJECUCIÓN POR DESTINO</h2><h4 style="margin: 4px 0 0 0; font-size: 12px; font-weight: normal;">- Objeto de Gasto - Cuenta Padre - Cuenta Presupuestaria -</h4></td>
                                 <td style="width: 25%; text-align: center; background-color: #f5f5f5; vertical-align: middle;"><div style="font-size: 12px; font-weight: bold; border-bottom: 1px solid #000; padding: 4px 0;">Total Devengado</div><div style="font-size: 16px; font-weight: bold;">${tot_devengado_val:,.2f}</div></td>
                             </tr>
@@ -3116,7 +3119,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                         <table class="t-hdr">
                             <tr>
                                 <td style="width: 25%; text-align: left; font-size: 10px;">
-                                    <img src="{LOGO_MUNI_SUNCHALES}" alt="Municipalidad de Sunchales" style="height:28px; width:auto; vertical-align:middle; margin-right:6px;" onerror="this.style.display='none';">
+                                    <img src="{LOGO_MUNI_SUNCHALES}" alt="Escudo Municipalidad de Sunchales" style="height:28px; width:auto; vertical-align:middle; margin-right:6px;" onerror="this.style.display='none';">
                                     <span style="display:inline-block; vertical-align:middle;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Ejecución de Egresos - Año 2026</span></span>
                                 </td>
                                 <td style="width: 50%; text-align: center;"><b>REPORTE OFICIAL DE EJECUCIÓN</b><br><small>- Egresos -</small></td>
