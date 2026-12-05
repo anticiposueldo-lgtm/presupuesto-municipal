@@ -48,7 +48,7 @@ URL_READ_RECURSOS = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/ex
 URL_READ_TECHOS = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv&gid=748745955"
 URL_READ_EJECUCION = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv&gid=164517031"
 URL_READ_EJECUCION_RECURSOS = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv&gid=472763819"
-URL_READ_MODIFICACIONES = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv&gid=2114496041"
+URL_READ_MODIFICACIONES = f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/export?format=csv&gid=28894569"
 
 def construir_url_csv(param):
     param_str = str(param).strip()
