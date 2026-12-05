@@ -1257,46 +1257,60 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
                 )
 
     st.markdown("---")
-    col_d_m, col_h_m = st.columns(2)
-    with col_d_m:
-        st.markdown("### 📤 DESDE (Egreso)")
-        d_sec_m = st.selectbox("SECRETARÍA DESDE:", options=[""] + opciones_secretarias, key="mp_d_sec")
-        d_sub_m = st.selectbox(
-            "SUBSECRETARÍA DESDE:", options=[""] + MAPEO_ESTRUCTURA.get(d_sec_m, []), key="mp_d_sub"
-        )
-        d_dest_m = st.selectbox(
-            "DESTINO DESDE:", options=[""] + listar_destinos_mod(d_sec_m, d_sub_m), key="mp_d_dest"
-        )
-        d_obj_m = st.selectbox("OBJETO DE GASTO DESDE:", options=[""] + opciones_objetos, key="mp_d_obj")
-        d_pad_m = st.selectbox(
-            "CUENTA PADRE DESDE:", options=[""] + list(MAPEO_GASTOS.get(d_obj_m, {}).keys()), key="mp_d_pad"
-        )
-        d_pres_m = st.selectbox(
-            "CUENTA PRESUPUESTARIA DESDE:",
-            options=[""] + MAPEO_GASTOS.get(d_obj_m, {}).get(d_pad_m, []),
-            key="mp_d_pres",
-        )
-        m_desde_val = st.number_input("MONTO A DESCONTAR DESDE ($):", min_value=0.0, step=1000.0, key="mp_m_desde")
 
-    with col_h_m:
+    # Valores por defecto para DESDE cuando se opera con RECURSO (DESDE deshabilitado/oculto)
+    d_sec_m, d_sub_m, d_dest_m = "", "", ""
+    d_obj_m, d_pad_m, d_pres_m = "", "", ""
+    m_desde_val = 0.0
+
+    def render_bloque_hacia():
         st.markdown("### 📥 HACIA (Egreso)")
-        h_sec_m = st.selectbox("SECRETARÍA HACIA:", options=[""] + opciones_secretarias, key="mp_h_sec")
-        h_sub_m = st.selectbox(
-            "SUBSECRETARÍA HACIA:", options=[""] + MAPEO_ESTRUCTURA.get(h_sec_m, []), key="mp_h_sub"
+        sec_v = st.selectbox("SECRETARÍA HACIA:", options=[""] + opciones_secretarias, key="mp_h_sec")
+        sub_v = st.selectbox(
+            "SUBSECRETARÍA HACIA:", options=[""] + MAPEO_ESTRUCTURA.get(sec_v, []), key="mp_h_sub"
         )
-        h_dest_m = st.selectbox(
-            "DESTINO HACIA:", options=[""] + listar_destinos_mod(h_sec_m, h_sub_m), key="mp_h_dest"
+        dest_v = st.selectbox(
+            "DESTINO HACIA:", options=[""] + listar_destinos_mod(sec_v, sub_v), key="mp_h_dest"
         )
-        h_obj_m = st.selectbox("OBJETO DE GASTO HACIA:", options=[""] + opciones_objetos, key="mp_h_obj")
-        h_pad_m = st.selectbox(
-            "CUENTA PADRE HACIA:", options=[""] + list(MAPEO_GASTOS.get(h_obj_m, {}).keys()), key="mp_h_pad"
+        obj_v = st.selectbox("OBJETO DE GASTO HACIA:", options=[""] + opciones_objetos, key="mp_h_obj")
+        pad_v = st.selectbox(
+            "CUENTA PADRE HACIA:", options=[""] + list(MAPEO_GASTOS.get(obj_v, {}).keys()), key="mp_h_pad"
         )
-        h_pres_m = st.selectbox(
+        pres_v = st.selectbox(
             "CUENTA PRESUPUESTARIA HACIA:",
-            options=[""] + MAPEO_GASTOS.get(h_obj_m, {}).get(h_pad_m, []),
+            options=[""] + MAPEO_GASTOS.get(obj_v, {}).get(pad_v, []),
             key="mp_h_pres",
         )
-        m_hacia_val = st.number_input("MONTO A SUMAR HACIA ($):", min_value=0.0, step=1000.0, key="mp_m_hacia")
+        monto_v = st.number_input("MONTO A SUMAR HACIA ($):", min_value=0.0, step=1000.0, key="mp_m_hacia")
+        return sec_v, sub_v, dest_v, obj_v, pad_v, pres_v, monto_v
+
+    if usa_recurso:
+        st.info("ℹ️ Al seleccionar **RECURSO** como respaldo, la sección **DESDE** se omite automáticamente y solo se completa **HACIA**.")
+        h_sec_m, h_sub_m, h_dest_m, h_obj_m, h_pad_m, h_pres_m, m_hacia_val = render_bloque_hacia()
+    else:
+        col_d_m, col_h_m = st.columns(2)
+        with col_d_m:
+            st.markdown("### 📤 DESDE (Egreso)")
+            d_sec_m = st.selectbox("SECRETARÍA DESDE:", options=[""] + opciones_secretarias, key="mp_d_sec")
+            d_sub_m = st.selectbox(
+                "SUBSECRETARÍA DESDE:", options=[""] + MAPEO_ESTRUCTURA.get(d_sec_m, []), key="mp_d_sub"
+            )
+            d_dest_m = st.selectbox(
+                "DESTINO DESDE:", options=[""] + listar_destinos_mod(d_sec_m, d_sub_m), key="mp_d_dest"
+            )
+            d_obj_m = st.selectbox("OBJETO DE GASTO DESDE:", options=[""] + opciones_objetos, key="mp_d_obj")
+            d_pad_m = st.selectbox(
+                "CUENTA PADRE DESDE:", options=[""] + list(MAPEO_GASTOS.get(d_obj_m, {}).keys()), key="mp_d_pad"
+            )
+            d_pres_m = st.selectbox(
+                "CUENTA PRESUPUESTARIA DESDE:",
+                options=[""] + MAPEO_GASTOS.get(d_obj_m, {}).get(d_pad_m, []),
+                key="mp_d_pres",
+            )
+            m_desde_val = st.number_input("MONTO A DESCONTAR DESDE ($):", min_value=0.0, step=1000.0, key="mp_m_desde")
+
+        with col_h_m:
+            h_sec_m, h_sub_m, h_dest_m, h_obj_m, h_pad_m, h_pres_m, m_hacia_val = render_bloque_hacia()
 
     d_s_cta, d_p_ini, d_s_pp = calcular_saldos_cta_mod(d_sec_m, d_sub_m, d_dest_m, d_obj_m, d_pad_m, d_pres_m)
     d_s_fin_cta = d_s_cta - m_desde_val
@@ -1312,57 +1326,82 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
 
     st.markdown("---")
     st.markdown("### 📊 Cuadro de Control en Vivo (DESDE / HACIA)")
-    html_control_mod = f"""
-    <div style="border: 1px solid #000; padding: 12px; background-color: #fff; font-family: Arial, sans-serif; color: #000;">
-        <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 10px;">
-            <tr>
-                <td style="width: 49%; vertical-align: top; border: 1px solid #000; padding: 6px;">
-                    <table style="width: 100%; border-collapse: collapse;">
-                        <tr><td style="color: blue; font-weight: bold; padding: 3px;">TOTAL SALDO EN CUENTA</td><td style="text-align: right; color: blue; font-weight: bold; padding: 3px;">${d_s_cta:,.2f}</td></tr>
-                        <tr><td style="color: #cc0000; font-weight: bold; padding: 3px;">TOTAL SALDO A DESCONTAR</td><td style="text-align: right; color: #cc0000; font-weight: bold; padding: 3px;">${m_desde_val:,.2f}</td></tr>
-                        <tr style="background-color: #f2f2f2;"><td style="font-weight: bold; padding: 4px; border-top: 1px solid #000;">TOTAL SALDO FINAL</td><td style="text-align: right; font-weight: bold; padding: 4px; border-top: 1px solid #000;">${d_s_fin_cta:,.2f}</td></tr>
-                    </table>
-                </td>
-                <td style="width: 2%;"></td>
-                <td style="width: 49%; vertical-align: top; border: 1px solid #000; padding: 6px;">
-                    <table style="width: 100%; border-collapse: collapse;">
-                        <tr><td style="color: blue; font-weight: bold; padding: 3px;">TOTAL SALDO EN CUENTA</td><td style="text-align: right; color: blue; font-weight: bold; padding: 3px;">${h_s_cta:,.2f}</td></tr>
-                        <tr><td style="color: #1e7e34; font-weight: bold; padding: 3px;">TOTAL SALDO A SUMAR</td><td style="text-align: right; color: #1e7e34; font-weight: bold; padding: 3px;">${m_hacia_val:,.2f}</td></tr>
-                        <tr style="background-color: #f2f2f2;"><td style="font-weight: bold; padding: 4px; border-top: 1px solid #000;">TOTAL SALDO FINAL</td><td style="text-align: right; font-weight: bold; padding: 4px; border-top: 1px solid #000;">${h_s_fin_cta:,.2f}</td></tr>
-                    </table>
-                </td>
-            </tr>
-        </table>
-        <div style="border: 1px solid #000; background-color: #f2f2f2; font-weight: bold; font-size: 11px; padding: 5px 8px; margin-bottom: 10px;">
-            TIPO DE MODIFICACIÓN: {mod_tp}
-        </div>
-        <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
-            <tr>
-                <td style="width: 49%; vertical-align: top; border: 1px solid #000; padding: 6px;">
-                    <table style="width: 100%; border-collapse: collapse;">
-                        <tr><td style="font-weight: bold; padding: 3px;">TOTAL PRESUPUESTO INICIAL</td><td style="text-align: right; font-weight: bold; padding: 3px;">${d_p_ini:,.2f}</td></tr>
-                        <tr><td style="color: blue; font-weight: bold; padding: 3px;">TOTAL SALDO EN CUENTA DE GASTO EN PRESUPUESTO</td><td style="text-align: right; color: blue; font-weight: bold; padding: 3px;">${d_s_pp:,.2f}</td></tr>
-                        <tr><td style="font-weight: bold; padding: 3px;">% DISPONIBLE SOBRE TOTAL</td><td style="text-align: right; font-weight: bold; padding: 3px;">{d_pct_disp:.2f}%</td></tr>
-                        <tr><td style="color: #cc0000; font-weight: bold; padding: 3px;">TOTAL A DESCONTAR</td><td style="text-align: right; color: #cc0000; font-weight: bold; padding: 3px;">${m_desde_val:,.2f}</td></tr>
-                        <tr><td style="color: #cc0000; font-weight: bold; padding: 3px;">% A DESCONTAR</td><td style="text-align: right; color: #cc0000; font-weight: bold; padding: 3px;">{d_pct_desc:.2f}%</td></tr>
-                        <tr style="background-color: #f2f2f2;"><td style="font-weight: bold; padding: 4px; border-top: 1px solid #000;">TOTAL SALDO FINAL EN CUENTA DE GASTO PP</td><td style="text-align: right; font-weight: bold; padding: 4px; border-top: 1px solid #000;">${d_s_fin_pp:,.2f}</td></tr>
-                    </table>
-                </td>
-                <td style="width: 2%;"></td>
-                <td style="width: 49%; vertical-align: top; border: 1px solid #000; padding: 6px;">
-                    <table style="width: 100%; border-collapse: collapse;">
-                        <tr><td style="font-weight: bold; padding: 3px;">TOTAL PRESUPUESTO INICIAL</td><td style="text-align: right; font-weight: bold; padding: 3px;">${h_p_ini:,.2f}</td></tr>
-                        <tr><td style="color: blue; font-weight: bold; padding: 3px;">TOTAL SALDO EN CUENTA DE GASTO EN PRESUPUESTO</td><td style="text-align: right; color: blue; font-weight: bold; padding: 3px;">${h_s_pp:,.2f}</td></tr>
-                        <tr><td style="font-weight: bold; padding: 3px;">% DISPONIBLE SOBRE TOTAL</td><td style="text-align: right; font-weight: bold; padding: 3px;">{h_pct_disp:.2f}%</td></tr>
-                        <tr><td style="color: #1e7e34; font-weight: bold; padding: 3px;">TOTAL A SUMAR</td><td style="text-align: right; color: #1e7e34; font-weight: bold; padding: 3px;">${m_hacia_val:,.2f}</td></tr>
-                        <tr><td style="color: #1e7e34; font-weight: bold; padding: 3px;">% A SUMAR</td><td style="text-align: right; color: #1e7e34; font-weight: bold; padding: 3px;">{h_pct_sum:.2f}%</td></tr>
-                        <tr style="background-color: #f2f2f2;"><td style="font-weight: bold; padding: 4px; border-top: 1px solid #000;">TOTAL SALDO FINAL EN CUENTA DE GASTO PP</td><td style="text-align: right; font-weight: bold; padding: 4px; border-top: 1px solid #000;">${h_s_fin_pp:,.2f}</td></tr>
-                    </table>
-                </td>
-            </tr>
-        </table>
-    </div>
+
+    html_tabla_hacia_control = f"""
+    <table style="width: 100%; border-collapse: collapse;">
+        <tr><td style="color: blue; font-weight: bold; padding: 3px;">TOTAL SALDO EN CUENTA</td><td style="text-align: right; color: blue; font-weight: bold; padding: 3px;">${h_s_cta:,.2f}</td></tr>
+        <tr><td style="color: #1e7e34; font-weight: bold; padding: 3px;">TOTAL SALDO A SUMAR</td><td style="text-align: right; color: #1e7e34; font-weight: bold; padding: 3px;">${m_hacia_val:,.2f}</td></tr>
+        <tr style="background-color: #f2f2f2;"><td style="font-weight: bold; padding: 4px; border-top: 1px solid #000;">TOTAL SALDO FINAL</td><td style="text-align: right; font-weight: bold; padding: 4px; border-top: 1px solid #000;">${h_s_fin_cta:,.2f}</td></tr>
+    </table>
     """
+
+    html_tabla_hacia_pp = f"""
+    <table style="width: 100%; border-collapse: collapse;">
+        <tr><td style="font-weight: bold; padding: 3px;">TOTAL PRESUPUESTO INICIAL</td><td style="text-align: right; font-weight: bold; padding: 3px;">${h_p_ini:,.2f}</td></tr>
+        <tr><td style="color: blue; font-weight: bold; padding: 3px;">TOTAL SALDO EN CUENTA DE GASTO EN PRESUPUESTO</td><td style="text-align: right; color: blue; font-weight: bold; padding: 3px;">${h_s_pp:,.2f}</td></tr>
+        <tr><td style="font-weight: bold; padding: 3px;">% DISPONIBLE SOBRE TOTAL</td><td style="text-align: right; font-weight: bold; padding: 3px;">{h_pct_disp:.2f}%</td></tr>
+        <tr><td style="color: #1e7e34; font-weight: bold; padding: 3px;">TOTAL A SUMAR</td><td style="text-align: right; color: #1e7e34; font-weight: bold; padding: 3px;">${m_hacia_val:,.2f}</td></tr>
+        <tr><td style="color: #1e7e34; font-weight: bold; padding: 3px;">% A SUMAR</td><td style="text-align: right; color: #1e7e34; font-weight: bold; padding: 3px;">{h_pct_sum:.2f}%</td></tr>
+        <tr style="background-color: #f2f2f2;"><td style="font-weight: bold; padding: 4px; border-top: 1px solid #000;">TOTAL SALDO FINAL EN CUENTA DE GASTO PP</td><td style="text-align: right; font-weight: bold; padding: 4px; border-top: 1px solid #000;">${h_s_fin_pp:,.2f}</td></tr>
+    </table>
+    """
+
+    if usa_recurso:
+        html_control_mod = f"""
+        <div style="border: 1px solid #000; padding: 12px; background-color: #fff; font-family: Arial, sans-serif; color: #000;">
+            <div style="border: 1px solid #000; background-color: #eef6ff; font-weight: bold; font-size: 11px; padding: 5px 8px; margin-bottom: 10px;">
+                RESPALDO POR RECURSO: {rec_conc_sel or "SIN SELECCIONAR"} | EXCEDENTE DISPONIBLE: ${rec_exc_val:,.2f} | TIPO: {mod_tp}
+            </div>
+            <div style="border: 1px solid #000; padding: 6px; margin-bottom: 10px;">
+                {html_tabla_hacia_control}
+            </div>
+            <div style="border: 1px solid #000; padding: 6px;">
+                {html_tabla_hacia_pp}
+            </div>
+        </div>
+        """
+    else:
+        html_control_mod = f"""
+        <div style="border: 1px solid #000; padding: 12px; background-color: #fff; font-family: Arial, sans-serif; color: #000;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 10px;">
+                <tr>
+                    <td style="width: 49%; vertical-align: top; border: 1px solid #000; padding: 6px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr><td style="color: blue; font-weight: bold; padding: 3px;">TOTAL SALDO EN CUENTA</td><td style="text-align: right; color: blue; font-weight: bold; padding: 3px;">${d_s_cta:,.2f}</td></tr>
+                            <tr><td style="color: #cc0000; font-weight: bold; padding: 3px;">TOTAL SALDO A DESCONTAR</td><td style="text-align: right; color: #cc0000; font-weight: bold; padding: 3px;">${m_desde_val:,.2f}</td></tr>
+                            <tr style="background-color: #f2f2f2;"><td style="font-weight: bold; padding: 4px; border-top: 1px solid #000;">TOTAL SALDO FINAL</td><td style="text-align: right; font-weight: bold; padding: 4px; border-top: 1px solid #000;">${d_s_fin_cta:,.2f}</td></tr>
+                        </table>
+                    </td>
+                    <td style="width: 2%;"></td>
+                    <td style="width: 49%; vertical-align: top; border: 1px solid #000; padding: 6px;">
+                        {html_tabla_hacia_control}
+                    </td>
+                </tr>
+            </table>
+            <div style="border: 1px solid #000; background-color: #f2f2f2; font-weight: bold; font-size: 11px; padding: 5px 8px; margin-bottom: 10px;">
+                TIPO DE MODIFICACIÓN: {mod_tp}
+            </div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                <tr>
+                    <td style="width: 49%; vertical-align: top; border: 1px solid #000; padding: 6px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr><td style="font-weight: bold; padding: 3px;">TOTAL PRESUPUESTO INICIAL</td><td style="text-align: right; font-weight: bold; padding: 3px;">${d_p_ini:,.2f}</td></tr>
+                            <tr><td style="color: blue; font-weight: bold; padding: 3px;">TOTAL SALDO EN CUENTA DE GASTO EN PRESUPUESTO</td><td style="text-align: right; color: blue; font-weight: bold; padding: 3px;">${d_s_pp:,.2f}</td></tr>
+                            <tr><td style="font-weight: bold; padding: 3px;">% DISPONIBLE SOBRE TOTAL</td><td style="text-align: right; font-weight: bold; padding: 3px;">{d_pct_disp:.2f}%</td></tr>
+                            <tr><td style="color: #cc0000; font-weight: bold; padding: 3px;">TOTAL A DESCONTAR</td><td style="text-align: right; color: #cc0000; font-weight: bold; padding: 3px;">${m_desde_val:,.2f}</td></tr>
+                            <tr><td style="color: #cc0000; font-weight: bold; padding: 3px;">% A DESCONTAR</td><td style="text-align: right; color: #cc0000; font-weight: bold; padding: 3px;">{d_pct_desc:.2f}%</td></tr>
+                            <tr style="background-color: #f2f2f2;"><td style="font-weight: bold; padding: 4px; border-top: 1px solid #000;">TOTAL SALDO FINAL EN CUENTA DE GASTO PP</td><td style="text-align: right; font-weight: bold; padding: 4px; border-top: 1px solid #000;">${d_s_fin_pp:,.2f}</td></tr>
+                        </table>
+                    </td>
+                    <td style="width: 2%;"></td>
+                    <td style="width: 49%; vertical-align: top; border: 1px solid #000; padding: 6px;">
+                        {html_tabla_hacia_pp}
+                    </td>
+                </tr>
+            </table>
+        </div>
+        """
+
     st.markdown("\n".join(line.lstrip() for line in html_control_mod.splitlines()), unsafe_allow_html=True)
 
     rec_ok = True
