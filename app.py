@@ -2702,7 +2702,20 @@ elif opcion_menu == "🔄 COMPARATIVO E HISTÓRICO":
 # SECCIÓN 21: REPORTE DE EJECUCIÓN OFICIAL (TODAS LAS SOLAPAS + NUEVAS)
 # =====================================================================
 elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
-    st.subheader("📈 Módulo de Ejecución Presupuestaria - Reportes Oficiales")
+    LOGO_MUNI_SUNCHALES = "https://munidigital.com/MuniDigitalCore/munidigitalcdn/configuracion_municipio/11/137/80f7fa178e884a8688cace07931e3ba1.png"
+
+    st.markdown(
+        f"""
+        <div style="display:flex; align-items:center; gap:14px; padding:8px 12px; border:1px solid #d1d5db; border-radius:6px; background-color:#ffffff; margin-bottom:10px;">
+            <img src="{LOGO_MUNI_SUNCHALES}" alt="Municipalidad de Sunchales" style="height:48px; width:auto; object-fit:contain;" onerror="this.style.display='none';">
+            <div>
+                <div style="font-size:18px; font-weight:bold; color:#111827; line-height:1.2;">Municipalidad de Sunchales — Reportes Oficiales</div>
+                <div style="font-size:12px; color:#4b5563;">Ejecución Presupuestaria, Recursos y Cuentas Presupuestarias</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     df_ejec_completo = leer_datos_gsheet(URL_READ_EJECUCION)
 
@@ -2793,7 +2806,10 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                 <div class="m-box">
                     <table class="t-hdr">
                         <tr>
-                            <td style="width: 25%; text-align: left; font-size: 10px;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Presupuesto Municipal - Año 2026</span></td>
+                            <td style="width: 25%; text-align: left; font-size: 10px;">
+                                <img src="{LOGO_MUNI_SUNCHALES}" alt="Municipalidad de Sunchales" style="height:28px; width:auto; vertical-align:middle; margin-right:6px;" onerror="this.style.display='none';">
+                                <span style="display:inline-block; vertical-align:middle;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Presupuesto Municipal - Año 2026</span></span>
+                            </td>
                             <td style="width: 50%; text-align: center;"><b>{titulo}</b><br><small>{subtitulo}</small></td>
                             <td style="width: 25%;" class="b-tot"><small>Total</small><br><b>{total_badge}</b></td>
                         </tr>
@@ -2966,14 +2982,14 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                         pad_k = float(df_pad["_K_VAL"].sum())
 
                         f_plan_ejec.append({
-                            "OBJETO DE GASTO / CUENTA PADRE / CUENTA PRESUPUESTARIA": f"&nbsp;&nbsp;&nbsp;&nbsp;<b>↳ {pad}</b>",
+                            "OBJETO DE GASTO / CUENTA PADRE / CUENTA PRESUPUESTARIA": f"&nbsp;&nbsp;&nbsp;&nbsp;<b>{pad}</b>",
                             "PRESUPUESTO": f"<b>${pad_g:,.2f}</b>",
                             "DEVENGADO": f"<b>${pad_h:,.2f}</b>",
                             "EJECUTADO": f"<b>${pad_i:,.2f}</b>",
                             "MODIFICACIONES": f"<b>${pad_j:,.2f}</b>",
                             "SALDO": f"<b>${pad_k:,.2f}</b>",
                         })
-                        rows_html_esc += f'<tr style="font-weight: bold;"><td style="text-align: left; padding-left: 24px;">↳ {pad}</td><td style="text-align: right;">${pad_g:,.2f}</td><td style="text-align: right;">${pad_h:,.2f}</td><td style="text-align: right;">${pad_i:,.2f}</td><td style="text-align: right;">${pad_j:,.2f}</td><td style="text-align: right;">${pad_k:,.2f}</td></tr>'
+                        rows_html_esc += f'<tr style="font-weight: bold;"><td style="text-align: left; padding-left: 24px;">{pad}</td><td style="text-align: right;">${pad_g:,.2f}</td><td style="text-align: right;">${pad_h:,.2f}</td><td style="text-align: right;">${pad_i:,.2f}</td><td style="text-align: right;">${pad_j:,.2f}</td><td style="text-align: right;">${pad_k:,.2f}</td></tr>'
 
                         for _, r in df_pad.iterrows():
                             vg = limpiar_monto_val(r.get(c_pres, 0))
@@ -2984,14 +3000,14 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                             partida_val = str(r.get(c_partida, ""))
 
                             f_plan_ejec.append({
-                                "OBJETO DE GASTO / CUENTA PADRE / CUENTA PRESUPUESTARIA": f"&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↳ {partida_val}",
+                                "OBJETO DE GASTO / CUENTA PADRE / CUENTA PRESUPUESTARIA": f"&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{partida_val}",
                                 "PRESUPUESTO": f"${vg:,.2f}",
                                 "DEVENGADO": f"${vh:,.2f}",
                                 "EJECUTADO": f"${vi:,.2f}",
                                 "MODIFICACIONES": f"${vj:,.2f}",
                                 "SALDO": f"${vk:,.2f}",
                             })
-                            rows_html_esc += f'<tr><td style="text-align: left; padding-left: 44px;">↳ {partida_val}</td><td style="text-align: right;">${vg:,.2f}</td><td style="text-align: right;">${vh:,.2f}</td><td style="text-align: right;">${vi:,.2f}</td><td style="text-align: right;">${vj:,.2f}</td><td style="text-align: right;">${vk:,.2f}</td></tr>'
+                            rows_html_esc += f'<tr><td style="text-align: left; padding-left: 44px;">{partida_val}</td><td style="text-align: right;">${vg:,.2f}</td><td style="text-align: right;">${vh:,.2f}</td><td style="text-align: right;">${vi:,.2f}</td><td style="text-align: right;">${vj:,.2f}</td><td style="text-align: right;">${vk:,.2f}</td></tr>'
 
                 st.markdown(
                     f"""
@@ -2999,7 +3015,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                         <table style="width: 100%; border-collapse: collapse;">
                             <tr>
                                 <td style="width: 25%; font-size: 11px; padding: 15px; border-right: 1px solid #000; text-align: left;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 9px; color: #777;">Ejecución de Egresos - Año 2026</span></td>
-                                <td style="width: 50%; text-align: center; padding: 15px; border-right: 1px solid #000; vertical-align: middle;"><h2 style="margin: 0; font-size: 16px; font-weight: bold;">REPORTE DE EJECUCIÓN POR DESTINO</h2><h4 style="margin: 4px 0 0 0; font-size: 12px; font-weight: normal;">- Objeto de Gasto → Cuenta Padre → Cuenta Presupuestaria -</h4></td>
+                                <td style="width: 50%; text-align: center; padding: 15px; border-right: 1px solid #000; vertical-align: middle;"><h2 style="margin: 0; font-size: 16px; font-weight: bold;">REPORTE DE EJECUCIÓN POR DESTINO</h2><h4 style="margin: 4px 0 0 0; font-size: 12px; font-weight: normal;">- Objeto de Gasto - Cuenta Padre - Cuenta Presupuestaria -</h4></td>
                                 <td style="width: 25%; text-align: center; background-color: #f5f5f5; vertical-align: middle;"><div style="font-size: 12px; font-weight: bold; border-bottom: 1px solid #000; padding: 4px 0;">Total Devengado</div><div style="font-size: 16px; font-weight: bold;">${tot_devengado_val:,.2f}</div></td>
                             </tr>
                         </table>
@@ -3054,7 +3070,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
 
         with tab_ejec_5:
             st.markdown("##### 📄 Exportación Oficial Consolidada de Egresos")
-            st.info("💡 Hacé clic abajo para descargar el reporte oficial completo con orden vertical: Objeto de Gasto → Cuenta Padre → Cuenta Presupuestaria.")
+            st.info("💡 Hacé clic abajo para descargar el reporte oficial completo con orden vertical: Objeto de Gasto - Cuenta Padre - Cuenta Presupuestaria.")
 
             bloques_ejec_html = ""
             total_general_devengado = 0.0
@@ -3080,7 +3096,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                         pad_j = sum(limpiar_monto_val(r.get(c_mod, 0)) for _, r in df_pad.iterrows())
                         pad_k = sum(limpiar_monto_val(r.get(c_saldo, 0)) for _, r in df_pad.iterrows())
 
-                        rows_html_exp += f'<tr style="font-weight: bold;"><td style="text-align: left; padding-left: 24px;">↳ {pad}</td><td style="text-align: right;">${pad_g:,.2f}</td><td style="text-align: right;">${pad_h:,.2f}</td><td style="text-align: right;">${pad_i:,.2f}</td><td style="text-align: right;">${pad_j:,.2f}</td><td style="text-align: right;">${pad_k:,.2f}</td></tr>'
+                        rows_html_exp += f'<tr style="font-weight: bold;"><td style="text-align: left; padding-left: 24px;">{pad}</td><td style="text-align: right;">${pad_g:,.2f}</td><td style="text-align: right;">${pad_h:,.2f}</td><td style="text-align: right;">${pad_i:,.2f}</td><td style="text-align: right;">${pad_j:,.2f}</td><td style="text-align: right;">${pad_k:,.2f}</td></tr>'
 
                         for _, rw in df_pad.iterrows():
                             vg = limpiar_monto_val(rw.get(c_pres, 0))
@@ -3090,7 +3106,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                             vk = limpiar_monto_val(rw.get(c_saldo, 0))
                             partida_txt = str(rw.get(c_partida, ""))
 
-                            rows_html_exp += f'<tr><td style="text-align: left; padding-left: 44px;">↳ {partida_txt}</td><td style="text-align: right;">${vg:,.2f}</td><td style="text-align: right;">${vh:,.2f}</td><td style="text-align: right;">${vi:,.2f}</td><td style="text-align: right;">${vj:,.2f}</td><td style="text-align: right;">${vk:,.2f}</td></tr>'
+                            rows_html_exp += f'<tr><td style="text-align: left; padding-left: 44px;">{partida_txt}</td><td style="text-align: right;">${vg:,.2f}</td><td style="text-align: right;">${vh:,.2f}</td><td style="text-align: right;">${vi:,.2f}</td><td style="text-align: right;">${vj:,.2f}</td><td style="text-align: right;">${vk:,.2f}</td></tr>'
 
                 total_general_devengado += tot_dev_dest
 
@@ -3099,7 +3115,10 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                     <div class="m-box">
                         <table class="t-hdr">
                             <tr>
-                                <td style="width: 25%; text-align: left; font-size: 10px;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Ejecución de Egresos - Año 2026</span></td>
+                                <td style="width: 25%; text-align: left; font-size: 10px;">
+                                    <img src="{LOGO_MUNI_SUNCHALES}" alt="Municipalidad de Sunchales" style="height:28px; width:auto; vertical-align:middle; margin-right:6px;" onerror="this.style.display='none';">
+                                    <span style="display:inline-block; vertical-align:middle;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Ejecución de Egresos - Año 2026</span></span>
+                                </td>
                                 <td style="width: 50%; text-align: center;"><b>REPORTE OFICIAL DE EJECUCIÓN</b><br><small>- Egresos -</small></td>
                                 <td style="width: 25%;" class="b-tot"><small>Total Devengado</small><br><b>${tot_dev_dest:,.2f}</b></td>
                             </tr>
@@ -3273,7 +3292,6 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                 df_r7_fmt["TOTALES"] = df_r7_fmt["TOTALES"].map(lambda x: f"${x:,.2f}")
                 st.dataframe(df_r7_fmt, use_container_width=True, hide_index=True)
 
-                # Orden vertical escalonado en Recursos: Origen General -> Partida / Cuenta Padre -> Concepto Específico
                 rows_r7_html = ""
                 for orig_k, df_orig in df_r7.groupby("ORIGEN GENERAL", sort=True):
                     o_val = float(df_orig["VALOR"].sum())
@@ -3290,7 +3308,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                         p_tot = float(df_pad_r["TOTALES"].sum())
                         rows_r7_html += (
                             f"<tr style='font-weight:bold;'>"
-                            f"<td style='text-align:left; padding-left:24px;'>↳ {pad_k or 'SIN CUENTA PADRE'}</td>"
+                            f"<td style='text-align:left; padding-left:24px;'>{pad_k or 'SIN CUENTA PADRE'}</td>"
                             f"<td style='text-align:right;'>${p_val:,.2f}</td>"
                             f"<td style='text-align:right;'>${p_tot:,.2f}</td>"
                             f"</tr>"
@@ -3307,7 +3325,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                             r_tot = float(rr.get("TOTALES", 0.0))
                             rows_r7_html += (
                                 f"<tr>"
-                                f"<td style='text-align:left; padding-left:44px;'>↳ {detalle_txt}</td>"
+                                f"<td style='text-align:left; padding-left:44px;'>{detalle_txt}</td>"
                                 f"<td style='text-align:right;'>${r_val:,.2f}</td>"
                                 f"<td style='text-align:right;'>${r_tot:,.2f}</td>"
                                 f"</tr>"
@@ -3315,7 +3333,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
 
                 html_rep_r7 = _armar_html_oficial(
                     titulo="REPORTE OFICIAL DE RECURSOS",
-                    subtitulo="- Origen General → Partida / Cuenta Padre → Concepto Específico -",
+                    subtitulo="- Origen General - Partida / Cuenta Padre - Concepto Específico -",
                     total_badge=f"${tot_gral_r7:,.2f}",
                     thead_html='<tr><th style="text-align:left; padding-left:8px;">ORIGEN GENERAL / CUENTA PADRE / CONCEPTO</th><th style="text-align:right;">VALOR</th><th style="text-align:right;">TOTALES</th></tr>',
                     tbody_html=rows_r7_html,
@@ -3366,7 +3384,6 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                 })
                 st.dataframe(df_cta_t8_fmt, use_container_width=True, hide_index=True)
 
-                # Orden vertical escalonado: Objeto de Gasto -> Cuenta Padre -> Cuenta Presupuestaria
                 rows_t8_html = ""
                 for obj_8, df_o8 in df_cta_t8.groupby("objeto_gasto", sort=True):
                     sum_o8 = float(df_o8["total"].sum())
@@ -3380,21 +3397,21 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                         sum_p8 = float(df_p8["total"].sum())
                         rows_t8_html += (
                             f"<tr style='font-weight:bold;'>"
-                            f"<td style='text-align:left; padding-left:24px;'>↳ {pad_8 or 'SIN CUENTA PADRE'}</td>"
+                            f"<td style='text-align:left; padding-left:24px;'>{pad_8 or 'SIN CUENTA PADRE'}</td>"
                             f"<td style='text-align:right;'>${sum_p8:,.2f}</td>"
                             f"</tr>"
                         )
                         for _, fc8 in df_p8.iterrows():
                             rows_t8_html += (
                                 f"<tr>"
-                                f"<td style='text-align:left; padding-left:44px;'>↳ {fc8['cuenta_presupuestaria']}</td>"
+                                f"<td style='text-align:left; padding-left:44px;'>{fc8['cuenta_presupuestaria']}</td>"
                                 f"<td style='text-align:right;'>${float(fc8['total']):,.2f}</td>"
                                 f"</tr>"
                             )
 
                 html_rep_t8 = _armar_html_oficial(
                     titulo="REPORTE DE CUENTAS PRESUPUESTARIAS (SIN DESTINOS)",
-                    subtitulo="- Objeto de Gasto → Cuenta Padre → Cuenta Presupuestaria -",
+                    subtitulo="- Objeto de Gasto - Cuenta Padre - Cuenta Presupuestaria -",
                     total_badge=f"${tot_cta_t8:,.2f}",
                     thead_html='<tr><th style="text-align:left; padding-left:8px;">OBJETO DE GASTO / CUENTA PADRE / CUENTA PRESUPUESTARIA</th><th style="text-align:right;">TOTAL PRESUPUESTO</th></tr>',
                     tbody_html=rows_t8_html,
@@ -3528,7 +3545,6 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                     n9_3.metric("EJECUTADO", f"${t9_eje:,.2f}")
                     n9_4.metric("SALDO", f"${t9_sal:,.2f}")
 
-                    # Orden vertical estricto: Objeto de Gasto -> Cuenta Padre -> Cuenta Presupuestaria (con Destino)
                     rows_html9 = ""
                     for ok9, do9 in df_out9.groupby("OBJETO DE GASTO", sort=True):
                         rows_html9 += (
@@ -3544,7 +3560,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                         for pk9, dp9 in do9.groupby("CUENTA PADRE", sort=True):
                             rows_html9 += (
                                 f"<tr style='font-weight:bold;'>"
-                                f"<td style='text-align:left; padding-left:24px;'>↳ {pk9 or 'SIN CUENTA PADRE'}</td>"
+                                f"<td style='text-align:left; padding-left:24px;'>{pk9 or 'SIN CUENTA PADRE'}</td>"
                                 f"<td style='text-align:right;'>${dp9['PRESUPUESTO'].sum():,.2f}</td>"
                                 f"<td style='text-align:right;'>${dp9['MODIFICACIONES'].sum():,.2f}</td>"
                                 f"<td style='text-align:right;'>${dp9['DEVENGADO'].sum():,.2f}</td>"
@@ -3556,7 +3572,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                                 cta_lbl9 = f"{fr9['CUENTA PRESUPUESTARIA']} — {fr9['DESTINO']}" if fr9["DESTINO"] else fr9["CUENTA PRESUPUESTARIA"]
                                 rows_html9 += (
                                     f"<tr>"
-                                    f"<td style='text-align:left; padding-left:44px;'>↳ {cta_lbl9}</td>"
+                                    f"<td style='text-align:left; padding-left:44px;'>{cta_lbl9}</td>"
                                     f"<td style='text-align:right;'>${fr9['PRESUPUESTO']:,.2f}</td>"
                                     f"<td style='text-align:right;'>${fr9['MODIFICACIONES']:,.2f}</td>"
                                     f"<td style='text-align:right;'>${fr9['DEVENGADO']:,.2f}</td>"
@@ -3586,7 +3602,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
 
                     html_rep_t9 = _armar_html_oficial(
                         titulo="DESGLOSE POR CUENTA PRESUPUESTARIA Y DESTINOS",
-                        subtitulo=f"- Objeto de Gasto → Cuenta Padre → Cuenta Presupuestaria ({cta_f9}) -",
+                        subtitulo=f"- Objeto de Gasto - Cuenta Padre - Cuenta Presupuestaria ({cta_f9}) -",
                         total_badge=f"${t9_sal:,.2f}",
                         thead_html='<tr><th style="text-align:left; padding-left:8px;">OBJETO DE GASTO / CUENTA PADRE / CUENTA PRESUPUESTARIA</th><th>PRESUPUESTO</th><th>MODIFICACIONES</th><th>DEVENGADO</th><th>EJECUTADO</th><th>SALDO</th></tr>',
                         tbody_html=rows_html9,
