@@ -1013,10 +1013,25 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
         except Exception:
             return 0.0
 
+    def buscar_columna_por_indice_o_nombre(df_cols, idx_pos, nombres_posibles):
+        for nombre in nombres_posibles:
+            if nombre in df_cols:
+                return nombre
+        if len(df_cols) > idx_pos:
+            return df_cols[idx_pos]
+        return None
+
     df_egr_mod_base = df_egr_completo.copy()
     if df_egr_mod_base.empty:
         df_egr_mod_base = leer_datos_gsheet(URL_READ_EGRESOS)
-    for col_e in ["secretaria", "subsecretaria", "destino", "objeto_gasto", "cuenta_padre", "cuenta_presupuestaria"]:
+    for col_e in [
+        "secretaria",
+        "subsecretaria",
+        "destino",
+        "objeto_gasto",
+        "cuenta_padre",
+        "cuenta_presupuestaria",
+    ]:
         if col_e not in df_egr_mod_base.columns:
             df_egr_mod_base[col_e] = ""
     if "total" not in df_egr_mod_base.columns:
@@ -1033,48 +1048,97 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
             lista_mod_reg.append(m_b)
 
     cols_mod_norm = [
-        "NUMERO", "FECHA", "TIPO DE MODIFICACIÓN", "SOLICITA",
-        "ORIGEN_TIPO", "SECRETARÍA DESDE", "SUBSECRETARÍA DESDE", "DESTINO DESDE",
-        "OBJETO DE GASTO DESDE", "CUENTA PADRE DESDE", "CUENTA IMPUTACIÓN DESDE", "MONTO DESDE",
-        "SECRETARÍA HACIA", "SUBSECRETARÍA HACIA", "DESTINO HACIA",
-        "OBJETO DE GASTO HACIA", "CUENTA PADRE HACIA", "CUENTA IMPUTACIÓN HACIA", "MONTO HACIA",
-        "RECURSO_CONCEPTO", "RECURSO_SALDO_INICIAL", "RECURSO_EJECUTADO", "RECURSO_EXCEDENTE"
+        "NUMERO",
+        "FECHA",
+        "TIPO DE MODIFICACIÓN",
+        "SOLICITA",
+        "ORIGEN_TIPO",
+        "SECRETARÍA DESDE",
+        "SUBSECRETARÍA DESDE",
+        "DESTINO DESDE",
+        "OBJETO DE GASTO DESDE",
+        "CUENTA PADRE DESDE",
+        "CUENTA IMPUTACIÓN DESDE",
+        "MONTO DESDE",
+        "SECRETARÍA HACIA",
+        "SUBSECRETARÍA HACIA",
+        "DESTINO HACIA",
+        "OBJETO DE GASTO HACIA",
+        "CUENTA PADRE HACIA",
+        "CUENTA IMPUTACIÓN HACIA",
+        "MONTO HACIA",
+        "RECURSO_CONCEPTO",
+        "RECURSO_SALDO_INICIAL",
+        "RECURSO_EJECUTADO",
+        "RECURSO_EXCEDENTE",
     ]
     df_mod_hist = pd.DataFrame(lista_mod_reg) if lista_mod_reg else pd.DataFrame(columns=cols_mod_norm)
     for c_n in cols_mod_norm:
         if c_n not in df_mod_hist.columns:
             df_mod_hist[c_n] = 0.0 if ("MONTO" in c_n or "RECURSO_" in c_n) else ""
-    for c_num in ["MONTO DESDE", "MONTO HACIA", "RECURSO_SALDO_INICIAL", "RECURSO_EJECUTADO", "RECURSO_EXCEDENTE"]:
+    for c_num in [
+        "MONTO DESDE",
+        "MONTO HACIA",
+        "RECURSO_SALDO_INICIAL",
+        "RECURSO_EJECUTADO",
+        "RECURSO_EXCEDENTE",
+    ]:
         df_mod_hist[c_num] = df_mod_hist[c_num].apply(parsear_monto_mod)
 
+    # Lectura de EJECUCIÓN DE RECURSOS:
+    # Columna D (índice 3) -> VALOR
+    # Columna H (índice 7) -> TOTAL EJECUTADO
     df_er_sheet = leer_datos_gsheet(URL_READ_EJECUCION_RECURSOS)
     if not df_er_sheet.empty:
         df_er_sheet.columns = [str(c).strip().lower() for c in df_er_sheet.columns]
-        col_conc_er = "concepto_especifico" if "concepto_especifico" in df_er_sheet.columns else (df_er_sheet.columns[2] if len(df_er_sheet.columns) > 2 else "concepto_especifico")
-        col_ini_er = "saldo_inicial" if "saldo_inicial" in df_er_sheet.columns else (df_er_sheet.columns[3] if len(df_er_sheet.columns) > 3 else "saldo_inicial")
-        col_ejec_er = "ejecutado" if "ejecutado" in df_er_sheet.columns else (df_er_sheet.columns[4] if len(df_er_sheet.columns) > 4 else "ejecutado")
-        df_er_sheet["_CONCEPTO"] = df_er_sheet[col_conc_er].astype(str).str.strip().str.upper()
-        df_er_sheet["_SALDO_INI"] = df_er_sheet[col_ini_er].apply(parsear_monto_mod)
-        df_er_sheet["_EJECUTADO"] = df_er_sheet[col_ejec_er].apply(parsear_monto_mod)
+        cols_er = list(df_er_sheet.columns)
+
+        col_conc_er = buscar_columna_por_indice_o_nombre(
+            cols_er, 2, ["concepto_especifico", "concepto específico", "concepto"]
+        )
+        col_valor_er = buscar_columna_por_indice_o_nombre(
+            cols_er, 3, ["valor", "saldo_inicial", "saldo inicial"]
+        )
+        col_tot_ejec_er = buscar_columna_por_indice_o_nombre(
+            cols_er, 7, ["total ejecutado", "total_ejecutado", "ejecutado"]
+        )
+
+        df_er_sheet["_CONCEPTO"] = (
+            df_er_sheet[col_conc_er].astype(str).str.strip().str.upper() if col_conc_er else ""
+        )
+        df_er_sheet["_VALOR_D"] = (
+            df_er_sheet[col_valor_er].apply(parsear_monto_mod) if col_valor_er else 0.0
+        )
+        df_er_sheet["_TOTAL_EJECUTADO_H"] = (
+            df_er_sheet[col_tot_ejec_er].apply(parsear_monto_mod) if col_tot_ejec_er else 0.0
+        )
     else:
-        df_er_sheet = pd.DataFrame(columns=["_CONCEPTO", "_SALDO_INI", "_EJECUTADO"])
+        df_er_sheet = pd.DataFrame(columns=["_CONCEPTO", "_VALOR_D", "_TOTAL_EJECUTADO_H"])
 
     def listar_destinos_mod(sec_v, sub_v):
         dests = []
         if not df_destinos_gsheet.empty and "destino" in df_destinos_gsheet.columns:
             m_d = (
-                df_destinos_gsheet["secretaria"].astype(str).str.strip().str.upper() == str(sec_v).strip().upper()
+                df_destinos_gsheet["secretaria"].astype(str).str.strip().str.upper()
+                == str(sec_v).strip().upper()
             ) & (
-                df_destinos_gsheet["subsecretaria"].astype(str).str.strip().str.upper() == str(sub_v).strip().upper()
+                df_destinos_gsheet["subsecretaria"].astype(str).str.strip().str.upper()
+                == str(sub_v).strip().upper()
             )
-            dests.extend([str(x).strip().upper() for x in df_destinos_gsheet[m_d]["destino"].dropna().tolist() if str(x).strip()])
+            dests.extend(
+                [str(x).strip().upper() for x in df_destinos_gsheet[m_d]["destino"].dropna().tolist() if str(x).strip()]
+            )
         if not df_egr_mod_base.empty and "destino" in df_egr_mod_base.columns:
             m_e = (
-                df_egr_mod_base["secretaria"].astype(str).str.strip().str.upper() == str(sec_v).strip().upper()
+                df_egr_mod_base["secretaria"].astype(str).str.strip().str.upper()
+                == str(sec_v).strip().upper()
             ) & (
-                df_egr_mod_base["subsecretaria"].astype(str).str.strip().str.upper() == str(sub_v).strip().upper()
+                df_egr_mod_base["subsecretaria"].astype(str).str.strip().str.upper()
+                == str(sub_v).strip().upper()
             )
-            dests.extend([str(x).strip().upper() for x in df_egr_mod_base[m_e]["destino"].dropna().tolist() if str(x).strip()])
+            dests.extend(
+                [str(x).strip().upper() for x in df_egr_mod_base[m_e]["destino"].dropna().tolist() if str(x).strip()]
+            )
         for d_l in st.session_state.get("db_local_backup", {}).get("destinos", []):
             if isinstance(d_l, dict):
                 if (
@@ -1096,28 +1160,28 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
             & (df_egr_mod_base["cuenta_presupuestaria"].astype(str).str.strip() == str(pres_v).strip())
         )
         saldo_cta_dest = float(df_egr_mod_base[m_cta_dest]["total"].sum())
-
         m_cta_pp = df_egr_mod_base["cuenta_presupuestaria"].astype(str).str.strip() == str(pres_v).strip()
         presup_ini_pp = float(df_egr_mod_base[m_cta_pp]["total"].sum())
         saldo_cta_pp = presup_ini_pp
-
         if not df_mod_hist.empty:
             m_rest_d = (
                 df_mod_hist["DESTINO DESDE"].astype(str).str.strip().str.upper() == str(dest_v).strip().upper()
-            ) & (
-                df_mod_hist["CUENTA IMPUTACIÓN DESDE"].astype(str).str.strip() == str(pres_v).strip()
-            )
+            ) & (df_mod_hist["CUENTA IMPUTACIÓN DESDE"].astype(str).str.strip() == str(pres_v).strip())
             m_sum_d = (
                 df_mod_hist["DESTINO HACIA"].astype(str).str.strip().str.upper() == str(dest_v).strip().upper()
-            ) & (
-                df_mod_hist["CUENTA IMPUTACIÓN HACIA"].astype(str).str.strip() == str(pres_v).strip()
+            ) & (df_mod_hist["CUENTA IMPUTACIÓN HACIA"].astype(str).str.strip() == str(pres_v).strip())
+            saldo_cta_dest = (
+                saldo_cta_dest
+                - float(df_mod_hist[m_rest_d]["MONTO DESDE"].sum())
+                + float(df_mod_hist[m_sum_d]["MONTO HACIA"].sum())
             )
-            saldo_cta_dest = saldo_cta_dest - float(df_mod_hist[m_rest_d]["MONTO DESDE"].sum()) + float(df_mod_hist[m_sum_d]["MONTO HACIA"].sum())
-
             m_rest_p = df_mod_hist["CUENTA IMPUTACIÓN DESDE"].astype(str).str.strip() == str(pres_v).strip()
             m_sum_p = df_mod_hist["CUENTA IMPUTACIÓN HACIA"].astype(str).str.strip() == str(pres_v).strip()
-            saldo_cta_pp = saldo_cta_pp - float(df_mod_hist[m_rest_p]["MONTO DESDE"].sum()) + float(df_mod_hist[m_sum_p]["MONTO HACIA"].sum())
-
+            saldo_cta_pp = (
+                saldo_cta_pp
+                - float(df_mod_hist[m_rest_p]["MONTO DESDE"].sum())
+                + float(df_mod_hist[m_sum_p]["MONTO HACIA"].sum())
+            )
         return saldo_cta_dest, presup_ini_pp, saldo_cta_pp
 
     ultimo_nro = 0
@@ -1132,13 +1196,17 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
     with c_cab2:
         mod_fec = st.text_input("FECHA:", value=time.strftime("%d/%m/%Y"), key="mp_fec")
     with c_cab3:
-        mod_tp = st.selectbox("TIPO DE MODIFICACIÓN:", ["MODIFICACIÓN", "AMPLIACIÓN", "RECONDUCCIÓN", "REDUCCIÓN"], key="mp_tipo")
+        mod_tp = st.selectbox(
+            "TIPO DE MODIFICACIÓN:", ["MODIFICACIÓN", "AMPLIACIÓN", "RECONDUCCIÓN", "REDUCCIÓN"], key="mp_tipo"
+        )
     with c_cab4:
         mod_sol = st.text_input("SOLICITA:", placeholder="Ej: Secretaría de Hacienda", key="mp_solicita")
 
     st.markdown("---")
-
-    usa_recurso = st.checkbox("💰 El respaldo del movimiento proviene de un RECURSO (valida si lo ejecutado supera el saldo inicial)", key="mp_usa_recurso")
+    usa_recurso = st.checkbox(
+        "💰 El respaldo del movimiento proviene de un RECURSO (valida si Total Ejecutado [H] supera Valor [D])",
+        key="mp_usa_recurso",
+    )
 
     rec_conc_sel = ""
     rec_ini_val = 0.0
@@ -1146,7 +1214,7 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
     rec_exc_val = 0.0
 
     if usa_recurso:
-        st.markdown("#### 📥 Ejecución del Recurso (Saldo Inicial vs. Ejecutado)")
+        st.markdown("#### 📥 Ejecución del Recurso (Valor [Col. D] vs. Total Ejecutado [Col. H])")
         rc1, rc2, rc3 = st.columns(3)
         with rc1:
             r_orig_m = st.selectbox("ORIGEN GENERAL RECURSO:", options=[""] + opciones_origen_recurso, key="mp_rec_orig")
@@ -1160,46 +1228,74 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
         if rec_conc_sel:
             if not df_er_sheet.empty:
                 m_er_c = df_er_sheet["_CONCEPTO"] == rec_conc_sel.strip().upper()
-                rec_ini_val = float(df_er_sheet[m_er_c]["_SALDO_INI"].sum())
-                rec_ejec_val = float(df_er_sheet[m_er_c]["_EJECUTADO"].sum())
+                rec_ini_val = float(df_er_sheet[m_er_c]["_VALOR_D"].sum())
+                rec_ejec_val = float(df_er_sheet[m_er_c]["_TOTAL_EJECUTADO_H"].sum())
 
-            excedente_total_c = max(0.0, rec_ejec_val - rec_ini_val)
-            usado_anterior_c = 0.0
-            if not df_mod_hist.empty:
-                m_prev_r = df_mod_hist["RECURSO_CONCEPTO"].astype(str).str.strip().str.upper() == rec_conc_sel.strip().upper()
-                usado_anterior_c = float(df_mod_hist[m_prev_r]["MONTO HACIA"].sum())
-            rec_exc_val = max(0.0, excedente_total_c - usado_anterior_c)
+                # Excedente bruto: Total Ejecutado (H) - Valor (D)
+                excedente_total_c = max(0.0, rec_ejec_val - rec_ini_val)
+
+                usado_anterior_c = 0.0
+                if not df_mod_hist.empty:
+                    m_prev_r = (
+                        df_mod_hist["RECURSO_CONCEPTO"].astype(str).str.strip().str.upper()
+                        == rec_conc_sel.strip().upper()
+                    )
+                    usado_anterior_c = float(df_mod_hist[m_prev_r]["MONTO HACIA"].sum())
+
+                rec_exc_val = max(0.0, excedente_total_c - usado_anterior_c)
 
             rm1, rm2, rm3 = st.columns(3)
-            rm1.metric("📌 SALDO INICIAL RECURSO", f"${rec_ini_val:,.2f}")
-            rm2.metric("📈 EJECUTADO DEL RECURSO", f"${rec_ejec_val:,.2f}")
+            rm1.metric("📌 VALOR (COL. D)", f"${rec_ini_val:,.2f}")
+            rm2.metric("📈 TOTAL EJECUTADO (COL. H)", f"${rec_ejec_val:,.2f}")
             if rec_ejec_val > rec_ini_val:
                 rm3.metric("✅ EXCEDENTE DISPONIBLE A USAR", f"${rec_exc_val:,.2f}")
             else:
                 rm3.metric("⚠️ EXCEDENTE DISPONIBLE A USAR", "$0.00")
-                st.warning("El saldo ejecutado hasta la fecha no supera el saldo inicial del recurso; no hay excedente habilitado para usar.")
+                st.warning(
+                    "El Total Ejecutado (Col. H) no supera el Valor (Col. D) del recurso; "
+                    "no hay excedente habilitado para usar."
+                )
 
     st.markdown("---")
-
     col_d_m, col_h_m = st.columns(2)
     with col_d_m:
         st.markdown("### 📤 DESDE (Egreso)")
         d_sec_m = st.selectbox("SECRETARÍA DESDE:", options=[""] + opciones_secretarias, key="mp_d_sec")
-        d_sub_m = st.selectbox("SUBSECRETARÍA DESDE:", options=[""] + MAPEO_ESTRUCTURA.get(d_sec_m, []), key="mp_d_sub")
-        d_dest_m = st.selectbox("DESTINO DESDE:", options=[""] + listar_destinos_mod(d_sec_m, d_sub_m), key="mp_d_dest")
+        d_sub_m = st.selectbox(
+            "SUBSECRETARÍA DESDE:", options=[""] + MAPEO_ESTRUCTURA.get(d_sec_m, []), key="mp_d_sub"
+        )
+        d_dest_m = st.selectbox(
+            "DESTINO DESDE:", options=[""] + listar_destinos_mod(d_sec_m, d_sub_m), key="mp_d_dest"
+        )
         d_obj_m = st.selectbox("OBJETO DE GASTO DESDE:", options=[""] + opciones_objetos, key="mp_d_obj")
-        d_pad_m = st.selectbox("CUENTA PADRE DESDE:", options=[""] + list(MAPEO_GASTOS.get(d_obj_m, {}).keys()), key="mp_d_pad")
-        d_pres_m = st.selectbox("CUENTA PRESUPUESTARIA DESDE:", options=[""] + MAPEO_GASTOS.get(d_obj_m, {}).get(d_pad_m, []), key="mp_d_pres")
+        d_pad_m = st.selectbox(
+            "CUENTA PADRE DESDE:", options=[""] + list(MAPEO_GASTOS.get(d_obj_m, {}).keys()), key="mp_d_pad"
+        )
+        d_pres_m = st.selectbox(
+            "CUENTA PRESUPUESTARIA DESDE:",
+            options=[""] + MAPEO_GASTOS.get(d_obj_m, {}).get(d_pad_m, []),
+            key="mp_d_pres",
+        )
         m_desde_val = st.number_input("MONTO A DESCONTAR DESDE ($):", min_value=0.0, step=1000.0, key="mp_m_desde")
 
     with col_h_m:
         st.markdown("### 📥 HACIA (Egreso)")
         h_sec_m = st.selectbox("SECRETARÍA HACIA:", options=[""] + opciones_secretarias, key="mp_h_sec")
-        h_sub_m = st.selectbox("SUBSECRETARÍA HACIA:", options=[""] + MAPEO_ESTRUCTURA.get(h_sec_m, []), key="mp_h_sub")
-        h_dest_m = st.selectbox("DESTINO HACIA:", options=[""] + listar_destinos_mod(h_sec_m, h_sub_m), key="mp_h_dest")
+        h_sub_m = st.selectbox(
+            "SUBSECRETARÍA HACIA:", options=[""] + MAPEO_ESTRUCTURA.get(h_sec_m, []), key="mp_h_sub"
+        )
+        h_dest_m = st.selectbox(
+            "DESTINO HACIA:", options=[""] + listar_destinos_mod(h_sec_m, h_sub_m), key="mp_h_dest"
+        )
         h_obj_m = st.selectbox("OBJETO DE GASTO HACIA:", options=[""] + opciones_objetos, key="mp_h_obj")
-        h_pad_m = st.selectbox("CUENTA PADRE HACIA:", options=[""] + list(MAPEO_GASTOS.get(h_obj_m, {}).keys()), key="mp_h_pad")
-        h_pres_m = st.selectbox("CUENTA PRESUPUESTARIA HACIA:", options=[""] + MAPEO_GASTOS.get(h_obj_m, {}).get(h_pad_m, []), key="mp_h_pres")
+        h_pad_m = st.selectbox(
+            "CUENTA PADRE HACIA:", options=[""] + list(MAPEO_GASTOS.get(h_obj_m, {}).keys()), key="mp_h_pad"
+        )
+        h_pres_m = st.selectbox(
+            "CUENTA PRESUPUESTARIA HACIA:",
+            options=[""] + MAPEO_GASTOS.get(h_obj_m, {}).get(h_pad_m, []),
+            key="mp_h_pres",
+        )
         m_hacia_val = st.number_input("MONTO A SUMAR HACIA ($):", min_value=0.0, step=1000.0, key="mp_m_hacia")
 
     d_s_cta, d_p_ini, d_s_pp = calcular_saldos_cta_mod(d_sec_m, d_sub_m, d_dest_m, d_obj_m, d_pad_m, d_pres_m)
@@ -1216,7 +1312,6 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
 
     st.markdown("---")
     st.markdown("### 📊 Cuadro de Control en Vivo (DESDE / HACIA)")
-
     html_control_mod = f"""
     <div style="border: 1px solid #000; padding: 12px; background-color: #fff; font-family: Arial, sans-serif; color: #000;">
         <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 10px;">
@@ -1238,11 +1333,9 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
                 </td>
             </tr>
         </table>
-
         <div style="border: 1px solid #000; background-color: #f2f2f2; font-weight: bold; font-size: 11px; padding: 5px 8px; margin-bottom: 10px;">
             TIPO DE MODIFICACIÓN: {mod_tp}
         </div>
-
         <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
             <tr>
                 <td style="width: 49%; vertical-align: top; border: 1px solid #000; padding: 6px;">
@@ -1281,7 +1374,15 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
         mod_sol.strip() != ""
         and (
             (usa_recurso and rec_ok and h_pres_m != "" and h_dest_m != "")
-            or (not usa_recurso and d_pres_m != "" and h_pres_m != "" and d_dest_m != "" and h_dest_m != "" and m_desde_val > 0 and m_hacia_val > 0)
+            or (
+                not usa_recurso
+                and d_pres_m != ""
+                and h_pres_m != ""
+                and d_dest_m != ""
+                and h_dest_m != ""
+                and m_desde_val > 0
+                and m_hacia_val > 0
+            )
         )
     )
 
@@ -1342,21 +1443,21 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
         html_mod_of = f"""
         <html>
         <head>
-            <meta charset="utf-8">
-            <style>
-                @page {{ size: A4 landscape; margin: 12mm; }}
-                body {{ font-family: Arial, sans-serif; color: #000; margin: 0 auto; width: 100%; max-width: 1050px; }}
-                .m-box {{ border: 1px solid #000; padding: 10px; margin-bottom: 15px; background-color: #fff; }}
-                .t-hdr {{ width: 100%; border-collapse: collapse; }}
-                .t-hdr td {{ padding: 4px; vertical-align: middle; border: none; }}
-                .b-tot {{ border: 1px solid #000; background-color: #f5f5f5; text-align: center; }}
-                .tabla-datos {{ width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10px; margin-bottom: 25px; }}
-                .tabla-datos th {{ border-bottom: 2px solid #000; padding: 6px 4px; text-align: center; font-weight: bold; background-color: #f2f2f2; }}
-                .tabla-datos td {{ border-bottom: 1px solid #e0e0e0; padding: 5px 4px; vertical-align: middle; }}
-                .firmas-container {{ margin-top: 50px; width: 100%; page-break-inside: avoid; }}
-                .firma-box {{ width: 30%; float: left; text-align: center; border-top: 1px solid #000; padding-top: 5px; margin: 0 1.5%; font-size: 11px; font-weight: bold; }}
-                .resumen-final {{ border: 2px solid #000; padding: 12px; margin-top: 20px; background-color: #fafafa; text-align: center; font-size: 13px; page-break-inside: avoid; }}
-            </style>
+        <meta charset="utf-8">
+        <style>
+            @page {{ size: A4 landscape; margin: 12mm; }}
+            body {{ font-family: Arial, sans-serif; color: #000; margin: 0 auto; width: 100%; max-width: 1050px; }}
+            .m-box {{ border: 1px solid #000; padding: 10px; margin-bottom: 15px; background-color: #fff; }}
+            .t-hdr {{ width: 100%; border-collapse: collapse; }}
+            .t-hdr td {{ padding: 4px; vertical-align: middle; border: none; }}
+            .b-tot {{ border: 1px solid #000; background-color: #f5f5f5; text-align: center; }}
+            .tabla-datos {{ width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10px; margin-bottom: 25px; }}
+            .tabla-datos th {{ border-bottom: 2px solid #000; padding: 6px 4px; text-align: center; font-weight: bold; background-color: #f2f2f2; }}
+            .tabla-datos td {{ border-bottom: 1px solid #e0e0e0; padding: 5px 4px; vertical-align: middle; }}
+            .firmas-container {{ margin-top: 50px; width: 100%; page-break-inside: avoid; }}
+            .firma-box {{ width: 30%; float: left; text-align: center; border-top: 1px solid #000; padding-top: 5px; margin: 0 1.5%; font-size: 11px; font-weight: bold; }}
+            .resumen-final {{ border: 2px solid #000; padding: 12px; margin-top: 20px; background-color: #fafafa; text-align: center; font-size: 13px; page-break-inside: avoid; }}
+        </style>
         </head>
         <body onload="window.print();">
             <div class="m-box">
@@ -1402,7 +1503,7 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
             file_name=f"Modificaciones_Presupuestarias_{time.strftime('%Y%m%d')}.html",
             mime="text/html",
             use_container_width=True,
-            type="primary"
+            type="primary",
         )
     else:
         st.info("💡 Todavía no hay modificaciones presupuestarias registradas.")
