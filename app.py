@@ -386,8 +386,8 @@ opciones_finalidad = ["Administración Central", "Promoción y asistencia social
 # MENÚ LATERAL A LA IZQUIERDA (SIDEBAR)
 # =====================================================================
 with st.sidebar:
-    st.title("🍩 Homero")
-    st.caption("Municipalidad de Sunchales - 2027")
+    st.title("PRESUPUESTO")
+    st.caption("Municipalidad de Sunchales")
     st.markdown("---")
     opcion_menu = st.radio(
         "Navegación del Sistema:",
