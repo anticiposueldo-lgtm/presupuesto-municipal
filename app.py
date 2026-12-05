@@ -2737,17 +2737,35 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                     return mapa[k]
             return None
 
+        def _serie_1d(df, col_name):
+            if df is None or df.empty or not col_name or col_name not in df.columns:
+                return None
+            obj = df[col_name]
+            if isinstance(obj, pd.DataFrame):
+                if obj.shape[1] == 0:
+                    return None
+                return obj.iloc[:, 0]
+            return obj
+
         def _sumar_columna_filtrada(df, mask, col_name):
             if df is None or df.empty or not col_name or col_name not in df.columns:
                 return 0.0
-            sub_df = df.loc[mask, col_name]
-            if isinstance(sub_df, pd.DataFrame):
-                if sub_df.shape[1] == 0:
-                    return 0.0
-                serie = sub_df.iloc[:, 0]
+            serie_col = _serie_1d(df, col_name)
+            if serie_col is None:
+                return 0.0
+            if mask is None:
+                sub_serie = serie_col
             else:
-                serie = sub_df
-            return float(serie.apply(limpiar_monto_val).sum())
+                if isinstance(mask, pd.DataFrame):
+                    if mask.shape[1] == 0:
+                        return 0.0
+                    mask_1d = mask.iloc[:, 0].fillna(False).astype(bool)
+                else:
+                    mask_1d = pd.Series(mask, index=df.index).fillna(False).astype(bool)
+                sub_serie = serie_col.loc[mask_1d]
+            if sub_serie.empty:
+                return 0.0
+            return float(sub_serie.apply(limpiar_monto_val).sum())
 
         c_sec_k = cols_e[0] if len(cols_e) > 0 else "SECRETARIA"
         c_sub_k = cols_e[1] if len(cols_e) > 1 else "SUBSECRETARÍA"
@@ -3330,10 +3348,11 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                 for c_m in ["VALOR", "TOTALES"]:
                     if c_m not in df_r7.columns:
                         df_r7[c_m] = 0.0
-                    df_r7[c_m] = df_r7[c_m].apply(limpiar_monto_val)
+                    s_col = _serie_1d(df_r7, c_m)
+                    df_r7[c_m] = s_col.apply(limpiar_monto_val) if s_col is not None else 0.0
 
-                tot_val_r7 = df_r7["VALOR"].sum()
-                tot_gral_r7 = df_r7["TOTALES"].sum()
+                tot_val_r7 = float(df_r7["VALOR"].sum())
+                tot_gral_r7 = float(df_r7["TOTALES"].sum())
 
                 r7_1, r7_2 = st.columns(2)
                 r7_1.metric("💰 TOTAL VALOR RECURSOS", f"${tot_val_r7:,.2f}")
@@ -3348,9 +3367,9 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                 for _, rr in df_r7.iterrows():
                     rows_r7_html += (
                         f"<tr>"
-                        f"<td style='text-align:left;'>{rr.get('ORIGEN GENERAL', '')}</td>"
-                        f"<td style='text-align:left;'>{rr.get('PARTIDA / CUENTA PADRE', '')}</td>"
-                        f"<td style='text-align:left;'>{rr.get('CONCEPTO ESPECÍFICO', '')}</td>"
+                        f"<td style='text-align:left; padding-left:6px;'>{rr.get('ORIGEN GENERAL', '')}</td>"
+                        f"<td style='text-align:left; padding-left:14px;'>{rr.get('PARTIDA / CUENTA PADRE', '')}</td>"
+                        f"<td style='text-align:left; padding-left:22px;'>{rr.get('CONCEPTO ESPECÍFICO', '')}</td>"
                         f"<td style='text-align:center;'>{rr.get('TIPO', '')}</td>"
                         f"<td style='text-align:left;'>{rr.get('DESTINO', '')}</td>"
                         f"<td style='text-align:right;'>${limpiar_monto_val(rr.get('VALOR', 0)):,.2f}</td>"
@@ -3381,7 +3400,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                     <div class="m-box">
                         <table class="t-hdr">
                             <tr>
-                                <td style="width: 25%; text-align: left; font-size: 10px;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Recursos Presupuestarios</span></td>
+                                <td style="width: 25%; text-align: left; font-size: 10px;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Recursos Presupuestarios - Año 2026</span></td>
                                 <td style="width: 50%; text-align: center;"><b>REPORTE OFICIAL DE RECURSOS</b><br><small>- Control Financiero -</small></td>
                                 <td style="width: 25%;" class="b-tot"><small>Total Recursos</small><br><b>${tot_gral_r7:,.2f}</b></td>
                             </tr>
@@ -3390,9 +3409,9 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                     <table class="tabla-datos">
                         <thead>
                             <tr>
-                                <th style="text-align:left;">ORIGEN GENERAL</th>
-                                <th style="text-align:left;">PARTIDA / CUENTA PADRE</th>
-                                <th style="text-align:left;">CONCEPTO ESPECÍFICO</th>
+                                <th style="text-align:left; padding-left:6px;">ORIGEN GENERAL</th>
+                                <th style="text-align:left; padding-left:14px;">PARTIDA / CUENTA PADRE</th>
+                                <th style="text-align:left; padding-left:22px;">CONCEPTO ESPECÍFICO</th>
                                 <th>TIPO</th>
                                 <th style="text-align:left;">DESTINO</th>
                                 <th style="text-align:right;">VALOR</th>
@@ -3435,7 +3454,8 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                 for c_e in ["objeto_gasto", "cuenta_padre", "cuenta_presupuestaria"]:
                     if c_e not in df_egr_t8.columns:
                         df_egr_t8[c_e] = ""
-                df_egr_t8["total"] = df_egr_t8["total"].apply(limpiar_monto_val) if "total" in df_egr_t8.columns else 0.0
+                s_tot8 = _serie_1d(df_egr_t8, "total")
+                df_egr_t8["total"] = s_tot8.apply(limpiar_monto_val) if s_tot8 is not None else 0.0
 
                 df_cta_t8 = (
                     df_egr_t8.groupby(["cuenta_presupuestaria", "cuenta_padre", "objeto_gasto"], dropna=False)["total"]
@@ -3444,7 +3464,7 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                     .sort_values(by="total", ascending=False)
                 )
 
-                tot_cta_t8 = df_cta_t8["total"].sum()
+                tot_cta_t8 = float(df_cta_t8["total"].sum())
                 st.metric("📋 TOTAL GENERAL DE CUENTAS PRESUPUESTARIAS", f"${tot_cta_t8:,.2f}")
 
                 df_cta_t8_fmt = pd.DataFrame({
@@ -3456,15 +3476,25 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                 st.dataframe(df_cta_t8_fmt, use_container_width=True, hide_index=True)
 
                 rows_t8_html = ""
-                for _, fc8 in df_cta_t8.iterrows():
+                for cta_8, df_c8 in df_cta_t8.groupby("cuenta_presupuestaria", sort=True):
+                    sum_cta8 = float(df_c8["total"].sum())
                     rows_t8_html += (
-                        f"<tr>"
-                        f"<td style='text-align:left; font-weight:bold;'>{fc8['cuenta_presupuestaria']}</td>"
-                        f"<td style='text-align:left;'>{fc8['cuenta_padre']}</td>"
-                        f"<td style='text-align:left;'>{fc8['objeto_gasto']}</td>"
-                        f"<td style='text-align:right; font-weight:bold;'>${fc8['total']:,.2f}</td>"
+                        f"<tr style='font-weight:bold; background-color:#f9f9f5;'>"
+                        f"<td style='text-align:left; padding-left:6px;'>{cta_8}</td>"
+                        f"<td style='text-align:left;'></td>"
+                        f"<td style='text-align:left;'></td>"
+                        f"<td style='text-align:right;'>${sum_cta8:,.2f}</td>"
                         f"</tr>"
                     )
+                    for _, fc8 in df_c8.iterrows():
+                        rows_t8_html += (
+                            f"<tr>"
+                            f"<td style='text-align:left; padding-left:24px;'>↳ {fc8['cuenta_presupuestaria']}</td>"
+                            f"<td style='text-align:left; padding-left:12px;'>{fc8['cuenta_padre']}</td>"
+                            f"<td style='text-align:left; padding-left:12px;'>{fc8['objeto_gasto']}</td>"
+                            f"<td style='text-align:right;'>${float(fc8['total']):,.2f}</td>"
+                            f"</tr>"
+                        )
 
                 html_rep_t8 = f"""
                 <html>
@@ -3489,8 +3519,8 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                     <div class="m-box">
                         <table class="t-hdr">
                             <tr>
-                                <td style="width: 25%; text-align: left; font-size: 10px;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Cuentas Presupuestarias</span></td>
-                                <td style="width: 50%; text-align: center;"><b>REPORTE DE CUENTAS PRESUPUESTARIAS (SIN DESTINOS)</b><br><small>- Totales por Cuenta -</small></td>
+                                <td style="width: 25%; text-align: left; font-size: 10px;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Cuentas Presupuestarias - Año 2026</span></td>
+                                <td style="width: 50%; text-align: center;"><b>REPORTE DE CUENTAS PRESUPUESTARIAS (SIN DESTINOS)</b><br><small>- Estructura Vertical por Cuenta -</small></td>
                                 <td style="width: 25%;" class="b-tot"><small>Total Cuentas</small><br><b>${tot_cta_t8:,.2f}</b></td>
                             </tr>
                         </table>
@@ -3498,9 +3528,9 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                     <table class="tabla-datos">
                         <thead>
                             <tr>
-                                <th style="text-align:left;">CUENTA PRESUPUESTARIA</th>
-                                <th style="text-align:left;">CUENTA PADRE</th>
-                                <th style="text-align:left;">OBJETO DEL GASTO</th>
+                                <th style="text-align:left; padding-left:6px;">CUENTA PRESUPUESTARIA</th>
+                                <th style="text-align:left; padding-left:12px;">CUENTA PADRE</th>
+                                <th style="text-align:left; padding-left:12px;">OBJETO DEL GASTO</th>
                                 <th style="text-align:right;">TOTAL PRESUPUESTO</th>
                             </tr>
                         </thead>
@@ -3537,10 +3567,11 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
             if df_egr_t9.empty:
                 st.info("💡 No hay datos de egresos disponibles.")
             else:
-                for c_e in ["destino", "cuenta_presupuestaria"]:
+                for c_e in ["destino", "cuenta_padre", "cuenta_presupuestaria"]:
                     if c_e not in df_egr_t9.columns:
                         df_egr_t9[c_e] = ""
-                df_egr_t9["total"] = df_egr_t9["total"].apply(limpiar_monto_val) if "total" in df_egr_t9.columns else 0.0
+                s_tot9 = _serie_1d(df_egr_t9, "total")
+                df_egr_t9["total"] = s_tot9.apply(limpiar_monto_val) if s_tot9 is not None else 0.0
 
                 df_mod_t9 = leer_datos_gsheet(URL_READ_MODIFICACIONES)
                 mods_l9 = []
@@ -3557,61 +3588,84 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                 c_ej_dev9 = _buscar_col_rep(df_ejec_completo, ["devengado", "total devengado", "total_devengado"])
                 c_ej_eje9 = _buscar_col_rep(df_ejec_completo, ["ejecutado", "total ejecutado", "total_ejecutado", "pagado"])
 
-                ctas_l9 = sorted([str(x).strip() for x in df_egr_t9["cuenta_presupuestaria"].dropna().unique() if str(x).strip()])
+                s_cta_opts9 = _serie_1d(df_egr_t9, "cuenta_presupuestaria")
+                ctas_l9 = sorted([str(x).strip() for x in s_cta_opts9.dropna().unique() if str(x).strip()]) if s_cta_opts9 is not None else []
                 cta_f9 = st.selectbox("Filtrar por Cuenta Presupuestaria:", options=["TODAS"] + ctas_l9, key="cta_f9_tab")
 
                 df_fil9 = df_egr_t9.copy()
                 if cta_f9 != "TODAS":
-                    df_fil9 = df_fil9[df_fil9["cuenta_presupuestaria"].astype(str).str.strip() == cta_f9]
+                    s_cta_fil = _serie_1d(df_fil9, "cuenta_presupuestaria")
+                    if s_cta_fil is not None:
+                        df_fil9 = df_fil9.loc[s_cta_fil.astype(str).str.strip() == cta_f9].copy()
 
                 filas_d9 = []
-                for cta_k9, df_c9 in df_fil9.groupby("cuenta_presupuestaria", dropna=False):
-                    cta_s9 = str(cta_k9).strip()
-                    for dst_k9, df_cd9 in df_c9.groupby("destino", dropna=False):
-                        dst_s9 = str(dst_k9).strip().upper()
-                        pre9 = float(df_cd9["total"].sum())
+                s_cta_grp9 = _serie_1d(df_fil9, "cuenta_presupuestaria")
+                if s_cta_grp9 is not None and not df_fil9.empty:
+                    for cta_k9, df_c9 in df_fil9.groupby(s_cta_grp9, dropna=False):
+                        cta_s9 = str(cta_k9).strip()
+                        s_pad_grp9 = _serie_1d(df_c9, "cuenta_padre")
+                        for pad_k9, df_cp9 in df_c9.groupby(s_pad_grp9, dropna=False):
+                            pad_s9 = str(pad_k9).strip()
+                            s_dst_grp9 = _serie_1d(df_cp9, "destino")
+                            for dst_k9, df_cd9 in df_cp9.groupby(s_dst_grp9, dropna=False):
+                                dst_s9 = str(dst_k9).strip().upper()
+                                s_pre_cd9 = _serie_1d(df_cd9, "total")
+                                pre9 = float(s_pre_cd9.sum()) if s_pre_cd9 is not None else 0.0
 
-                        mod9 = 0.0
-                        if not df_m9.empty:
-                            md9 = (
-                                (df_m9.get("DESTINO DESDE", pd.Series(dtype=str)).astype(str).str.strip().str.upper() == dst_s9)
-                                & (df_m9.get("CUENTA IMPUTACIÓN DESDE", pd.Series(dtype=str)).astype(str).str.strip() == cta_s9)
-                            )
-                            mh9 = (
-                                (df_m9.get("DESTINO HACIA", pd.Series(dtype=str)).astype(str).str.strip().str.upper() == dst_s9)
-                                & (df_m9.get("CUENTA IMPUTACIÓN HACIA", pd.Series(dtype=str)).astype(str).str.strip() == cta_s9)
-                            )
-                            vd9 = _sumar_columna_filtrada(df_m9, md9, "MONTO DESDE")
-                            vh9 = _sumar_columna_filtrada(df_m9, mh9, "MONTO HACIA")
-                            mod9 = float(vh9 - vd9)
+                                mod9 = 0.0
+                                if not df_m9.empty:
+                                    s_md_dst = _serie_1d(df_m9, "DESTINO DESDE")
+                                    s_md_cta = _serie_1d(df_m9, "CUENTA IMPUTACIÓN DESDE")
+                                    s_mh_dst = _serie_1d(df_m9, "DESTINO HACIA")
+                                    s_mh_cta = _serie_1d(df_m9, "CUENTA IMPUTACIÓN HACIA")
 
-                        dev9 = 0.0
-                        eje9 = 0.0
-                        if not df_ejec_completo.empty and c_ej_cta9:
-                            mk9 = df_ejec_completo[c_ej_cta9].astype(str).str.strip() == cta_s9
-                            if c_ej_dst9:
-                                mk9 = mk9 & (df_ejec_completo[c_ej_dst9].astype(str).str.strip().str.upper() == dst_s9)
-                            dev9 = _sumar_columna_filtrada(df_ejec_completo, mk9, c_ej_dev9)
-                            eje9 = _sumar_columna_filtrada(df_ejec_completo, mk9, c_ej_eje9)
+                                    md9 = pd.Series(True, index=df_m9.index)
+                                    if s_md_dst is not None:
+                                        md9 = md9 & (s_md_dst.astype(str).str.strip().str.upper() == dst_s9)
+                                    if s_md_cta is not None:
+                                        md9 = md9 & (s_md_cta.astype(str).str.strip() == cta_s9)
 
-                        sal9 = (pre9 + mod9) - eje9
-                        filas_d9.append({
-                            "CUENTA PRESUPUESTARIA": cta_s9,
-                            "DESTINO": dst_s9,
-                            "PRESUPUESTO": pre9,
-                            "MODIFICACIONES": mod9,
-                            "DEVENGADO": dev9,
-                            "EJECUTADO": eje9,
-                            "SALDO": sal9,
-                        })
+                                    mh9 = pd.Series(True, index=df_m9.index)
+                                    if s_mh_dst is not None:
+                                        mh9 = mh9 & (s_mh_dst.astype(str).str.strip().str.upper() == dst_s9)
+                                    if s_mh_cta is not None:
+                                        mh9 = mh9 & (s_mh_cta.astype(str).str.strip() == cta_s9)
+
+                                    vd9 = _sumar_columna_filtrada(df_m9, md9, "MONTO DESDE")
+                                    vh9 = _sumar_columna_filtrada(df_m9, mh9, "MONTO HACIA")
+                                    mod9 = float(vh9 - vd9)
+
+                                dev9 = 0.0
+                                eje9 = 0.0
+                                if not df_ejec_completo.empty and c_ej_cta9:
+                                    s_ej_cta = _serie_1d(df_ejec_completo, c_ej_cta9)
+                                    s_ej_dst = _serie_1d(df_ejec_completo, c_ej_dst9) if c_ej_dst9 else None
+                                    if s_ej_cta is not None:
+                                        mk9 = s_ej_cta.astype(str).str.strip() == cta_s9
+                                        if s_ej_dst is not None:
+                                            mk9 = mk9 & (s_ej_dst.astype(str).str.strip().str.upper() == dst_s9)
+                                        dev9 = _sumar_columna_filtrada(df_ejec_completo, mk9, c_ej_dev9)
+                                        eje9 = _sumar_columna_filtrada(df_ejec_completo, mk9, c_ej_eje9)
+
+                                sal9 = (pre9 + mod9) - eje9
+                                filas_d9.append({
+                                    "CUENTA PRESUPUESTARIA": cta_s9,
+                                    "CUENTA PADRE": pad_s9,
+                                    "DESTINO": dst_s9,
+                                    "PRESUPUESTO": pre9,
+                                    "MODIFICACIONES": mod9,
+                                    "DEVENGADO": dev9,
+                                    "EJECUTADO": eje9,
+                                    "SALDO": sal9,
+                                })
 
                 df_out9 = pd.DataFrame(filas_d9)
                 if not df_out9.empty:
-                    t9_pre = df_out9["PRESUPUESTO"].sum()
-                    t9_mod = df_out9["MODIFICACIONES"].sum()
-                    t9_dev = df_out9["DEVENGADO"].sum()
-                    t9_eje = df_out9["EJECUTADO"].sum()
-                    t9_sal = df_out9["SALDO"].sum()
+                    t9_pre = float(df_out9["PRESUPUESTO"].sum())
+                    t9_mod = float(df_out9["MODIFICACIONES"].sum())
+                    t9_dev = float(df_out9["DEVENGADO"].sum())
+                    t9_eje = float(df_out9["EJECUTADO"].sum())
+                    t9_sal = float(df_out9["SALDO"].sum())
 
                     n9_1, n9_2, n9_3, n9_4 = st.columns(4)
                     n9_1.metric("PRESUPUESTO", f"${t9_pre:,.2f}")
@@ -3622,9 +3676,8 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                     rows_html9 = ""
                     for ck9, dg9 in df_out9.groupby("CUENTA PRESUPUESTARIA", sort=True):
                         rows_html9 += (
-                            f"<tr style='background-color:#eef2f7; font-weight:bold;'>"
-                            f"<td style='text-align:left;'>{ck9}</td>"
-                            f"<td style='text-align:left;'>TOTAL CUENTA</td>"
+                            f"<tr style='font-weight:bold; background-color:#f9f9f5;'>"
+                            f"<td style='text-align:left; padding-left:6px;'>{ck9}</td>"
                             f"<td style='text-align:right;'>${dg9['PRESUPUESTO'].sum():,.2f}</td>"
                             f"<td style='text-align:right;'>${dg9['MODIFICACIONES'].sum():,.2f}</td>"
                             f"<td style='text-align:right;'>${dg9['DEVENGADO'].sum():,.2f}</td>"
@@ -3632,26 +3685,35 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                             f"<td style='text-align:right;'>${dg9['SALDO'].sum():,.2f}</td>"
                             f"</tr>"
                         )
-                        for _, fr9 in dg9.iterrows():
+                        for pk9, dp9 in dg9.groupby("CUENTA PADRE", sort=True):
                             rows_html9 += (
-                                f"<tr>"
-                                f"<td style='text-align:left; color:#555;'>↳ {fr9['CUENTA PRESUPUESTARIA']}</td>"
-                                f"<td style='text-align:left;'>{fr9['DESTINO']}</td>"
-                                f"<td style='text-align:right;'>${fr9['PRESUPUESTO']:,.2f}</td>"
-                                f"<td style='text-align:right;'>${fr9['MODIFICACIONES']:,.2f}</td>"
-                                f"<td style='text-align:right;'>${fr9['DEVENGADO']:,.2f}</td>"
-                                f"<td style='text-align:right;'>${fr9['EJECUTADO']:,.2f}</td>"
-                                f"<td style='text-align:right;'>${fr9['SALDO']:,.2f}</td>"
+                                f"<tr style='font-weight:bold;'>"
+                                f"<td style='text-align:left; padding-left:24px;'>↳ {pk9}</td>"
+                                f"<td style='text-align:right;'>${dp9['PRESUPUESTO'].sum():,.2f}</td>"
+                                f"<td style='text-align:right;'>${dp9['MODIFICACIONES'].sum():,.2f}</td>"
+                                f"<td style='text-align:right;'>${dp9['DEVENGADO'].sum():,.2f}</td>"
+                                f"<td style='text-align:right;'>${dp9['EJECUTADO'].sum():,.2f}</td>"
+                                f"<td style='text-align:right;'>${dp9['SALDO'].sum():,.2f}</td>"
                                 f"</tr>"
                             )
+                            for _, fr9 in dp9.iterrows():
+                                rows_html9 += (
+                                    f"<tr>"
+                                    f"<td style='text-align:left; padding-left:44px;'>↳ Destino: {fr9['DESTINO']}</td>"
+                                    f"<td style='text-align:right;'>${fr9['PRESUPUESTO']:,.2f}</td>"
+                                    f"<td style='text-align:right;'>${fr9['MODIFICACIONES']:,.2f}</td>"
+                                    f"<td style='text-align:right;'>${fr9['DEVENGADO']:,.2f}</td>"
+                                    f"<td style='text-align:right;'>${fr9['EJECUTADO']:,.2f}</td>"
+                                    f"<td style='text-align:right;'>${fr9['SALDO']:,.2f}</td>"
+                                    f"</tr>"
+                                )
 
                     st.markdown(
                         f"""
                         <table style="width:100%; border-collapse:collapse; font-family:Arial,sans-serif; font-size:12px;">
                             <thead>
-                                <tr style="background-color:#1f2937; color:#fff;">
-                                    <th style="text-align:left; padding:8px;">CUENTA PRESUPUESTARIA</th>
-                                    <th style="text-align:left; padding:8px;">DESTINO</th>
+                                <tr style="background-color:#f2f2f2; border-bottom:2px solid #000;">
+                                    <th style="text-align:left; padding:8px;">CUENTA PRESUPUESTARIA / CUENTA PADRE / DESTINO</th>
                                     <th style="text-align:right; padding:8px;">PRESUPUESTO</th>
                                     <th style="text-align:right; padding:8px;">MODIFICACIONES</th>
                                     <th style="text-align:right; padding:8px;">DEVENGADO</th>
@@ -3676,9 +3738,11 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                         .t-hdr {{ width: 100%; border-collapse: collapse; }}
                         .t-hdr td {{ padding: 4px; vertical-align: middle; border: none; }}
                         .b-tot {{ border: 1px solid #000; background-color: #f5f5f5; text-align: center; }}
-                        .tabla-datos {{ width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10px; margin-bottom: 25px; }}
-                        .tabla-datos th {{ border-bottom: 2px solid #000; padding: 6px 4px; font-weight: bold; background-color: #f2f2f2; }}
-                        .tabla-datos td {{ border-bottom: 1px solid #e0e0e0; padding: 6px 4px; vertical-align: middle; }}
+                        .tabla-datos {{ width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; margin-bottom: 25px; }}
+                        .tabla-datos th {{ border-bottom: 2px solid #000; padding: 6px 4px; font-weight: bold; background-color: #f2f2f2; text-align: right; }}
+                        .tabla-datos th:first-child {{ text-align: left !important; padding-left: 8px; }}
+                        .tabla-datos td {{ border-bottom: 1px solid #e0e0e0; padding: 6px 4px; vertical-align: middle; text-align: right; }}
+                        .tabla-datos td:first-child {{ text-align: left !important; padding-left: 8px; }}
                         .resumen-final {{ border: 2px solid #000; padding: 15px; margin-top: 20px; background-color: #fafafa; text-align: center; font-size: 14px; page-break-inside: avoid; }}
                         .firmas-container {{ margin-top: 50px; width: 100%; page-break-inside: avoid; }}
                         .firma-box {{ width: 30%; float: left; text-align: center; border-top: 1px solid #000; padding-top: 5px; margin: 0 1.5%; font-size: 11px; font-weight: bold; }}
@@ -3688,8 +3752,8 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                         <div class="m-box">
                             <table class="t-hdr">
                                 <tr>
-                                    <td style="width: 25%; text-align: left; font-size: 10px;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Ejecución y Modificaciones</span></td>
-                                    <td style="width: 50%; text-align: center;"><b>DESGLOSE POR CUENTA PRESUPUESTARIA Y DESTINOS</b><br><small>- Filtro: {cta_f9} -</small></td>
+                                    <td style="width: 25%; text-align: left; font-size: 10px;"><b>Municipalidad de Sunchales</b><br><span style="font-size: 8px; color: #555;">Ejecución de Egresos - Año 2026</span></td>
+                                    <td style="width: 50%; text-align: center;"><b>DESGLOSE POR CUENTA PRESUPUESTARIA Y DESTINOS</b><br><small>- Estructura Vertical Escalonada ({cta_f9}) -</small></td>
                                     <td style="width: 25%;" class="b-tot"><small>Saldo Total</small><br><b>${t9_sal:,.2f}</b></td>
                                 </tr>
                             </table>
@@ -3697,13 +3761,12 @@ elif opcion_menu == "📈 REPORTE DE EJECUCIÓN OFICIAL":
                         <table class="tabla-datos">
                             <thead>
                                 <tr>
-                                    <th style="text-align:left;">CUENTA PRESUPUESTARIA</th>
-                                    <th style="text-align:left;">DESTINO</th>
-                                    <th style="text-align:right;">PRESUPUESTO</th>
-                                    <th style="text-align:right;">MODIFICACIONES</th>
-                                    <th style="text-align:right;">DEVENGADO</th>
-                                    <th style="text-align:right;">EJECUTADO</th>
-                                    <th style="text-align:right;">SALDO</th>
+                                    <th style="text-align:left; padding-left:8px;">CUENTA PRESUPUESTARIA / CUENTA PADRE / DESTINO</th>
+                                    <th>PRESUPUESTO</th>
+                                    <th>MODIFICACIONES</th>
+                                    <th>DEVENGADO</th>
+                                    <th>EJECUTADO</th>
+                                    <th>SALDO</th>
                                 </tr>
                             </thead>
                             <tbody>{rows_html9}</tbody>
