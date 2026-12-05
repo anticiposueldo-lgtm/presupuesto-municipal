@@ -1013,6 +1013,20 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
         except Exception:
             return 0.0
 
+    def extraer_entero_mod(val):
+        if pd.isna(val):
+            return None
+        s = str(val).strip()
+        if not s or s.lower() == "nan":
+            return None
+        digitos = "".join(ch for ch in s.split(".")[0].split(",")[0] if ch.isdigit())
+        if not digitos:
+            return None
+        try:
+            return int(digitos)
+        except Exception:
+            return None
+
     def buscar_columna_por_indice_o_nombre(df_cols, idx_pos, nombres_posibles):
         for nombre in nombres_posibles:
             if nombre in df_cols:
@@ -1186,13 +1200,28 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
 
     ultimo_nro = 0
     if not df_mod_hist.empty and "NUMERO" in df_mod_hist.columns:
-        serie_num = pd.to_numeric(df_mod_hist["NUMERO"], errors="coerce").dropna()
-        if not serie_num.empty:
-            ultimo_nro = int(serie_num.max())
+        numeros_validos = [n for n in df_mod_hist["NUMERO"].apply(extraer_entero_mod) if n is not None]
+        if numeros_validos:
+            ultimo_nro = max(numeros_validos)
+
+    siguiente_nro_mod = ultimo_nro + 1
+    if "mp_nro_auto_sync" not in st.session_state:
+        st.session_state["mp_nro_auto_sync"] = siguiente_nro_mod
+        st.session_state["mp_nro"] = siguiente_nro_mod
+    elif st.session_state.get("mp_nro", siguiente_nro_mod) < siguiente_nro_mod:
+        st.session_state["mp_nro"] = siguiente_nro_mod
+        st.session_state["mp_nro_auto_sync"] = siguiente_nro_mod
 
     c_cab1, c_cab2, c_cab3, c_cab4 = st.columns(4)
     with c_cab1:
-        mod_nro = st.number_input("N° MODIF:", min_value=1, value=ultimo_nro + 1, step=1, key="mp_nro")
+        mod_nro = st.number_input(
+            "N° MODIF (AUTO):",
+            min_value=1,
+            value=int(st.session_state.get("mp_nro", siguiente_nro_mod)),
+            step=1,
+            key="mp_nro",
+            help=f"Última modificación registrada: N° {ultimo_nro}. Próximo correlativo: N° {siguiente_nro_mod}.",
+        )
     with c_cab2:
         mod_fec = st.text_input("FECHA:", value=time.strftime("%d/%m/%Y"), key="mp_fec")
     with c_cab3:
@@ -1258,7 +1287,7 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
 
     st.markdown("---")
 
-    # Valores por defecto para DESDE cuando se opera con RECURSO (DESDE deshabilitado/oculto)
+    # Si se usa RECURSO, DESDE no aplica y se omite por completo
     d_sec_m, d_sub_m, d_dest_m = "", "", ""
     d_obj_m, d_pad_m, d_pres_m = "", "", ""
     m_desde_val = 0.0
@@ -1452,6 +1481,10 @@ elif opcion_menu == "🔄 MODIFICACIONES PRESUPUESTARIAS":
             "RECURSO_EXCEDENTE": float(rec_exc_val) if usa_recurso else 0.0,
         }
         guardar_fila_gsheet("modificaciones", fila_mod_nueva)
+        if "mp_nro" in st.session_state:
+            del st.session_state["mp_nro"]
+        if "mp_nro_auto_sync" in st.session_state:
+            del st.session_state["mp_nro_auto_sync"]
         st.cache_data.clear()
         st.success("✅ ¡Modificación presupuestaria registrada!")
         st.rerun()
