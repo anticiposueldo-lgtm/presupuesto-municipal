@@ -257,8 +257,8 @@ MAPEO_RECURSOS = {
     "11.1.0.0.00.000 - Ingresos Tributarios": {
         "11.1.2.0.00.000 - Sobre el Patrimonio": [
             "11.1.2.1.01.000 - TGIU", "11.1.2.1.02.000 - TGIU Anual", "11.1.2.1.03.000 - TGIU Ejercicios Anteriores",
-            "11.1.2.2.01.000 - TGIS", "11.1.2.2.02.000 - TGIS Ejercicios Anteriores", "11.1.2.3.01.000 - TGIR",
-            "11.1.2.3.02.000 - TGIR Ejercicios Anteriores", "11.1.2.4.01.000 - Área de Promoción Industrial", "11.1.2.4.02.000 - Área de Promoción Industrial Ej. Anteriores"
+            "11.1.2.2.01.000 - TGIS", "11.1.2.2.02.000 - TGIS Ejercicios Anteriores", 
+            "11.1.2.3.01.000 - TGIR","11.1.2.3.02.000 - TGIR Ejercicios Anteriores", "11.1.2.4.01.000 - Área de Promoción Industrial", "11.1.2.4.02.000 - Área de Promoción Industrial Ej. Anteriores"
         ],
         "11.1.3.1.00.000 - Derechos Registro e Inspección": ["11.1.3.1.01.000 - DREI", "11.1.3.1.02.000 - DREI Ejercicios Anteriores"],
         "11.1.4.0.00.000 - Otros Tributos de Origen Nacional": ["11.1.4.1.01.000 - Coparticipación Impuestos Rtas. Gles."],
@@ -272,19 +272,23 @@ MAPEO_RECURSOS = {
             "11.1.9.2.01.000 - Fondo de Serv. At. Médica (SAMCO)", "11.1.9.2.02.000 - Aporte ENRES",
             "11.1.9.2.03.000 - Aporte Vol. Coop. Com. N 3", "11.1.9.2.04.000 - Fondo para Planta de Tratamiento de Residuos Urb",
             "11.1.9.2.05.000 - Fondo Obra Solidario", "11.1.9.2.06.000 - Aporte Los Pumas",
-            "11.1.9.2.07.000 - Aporte Bomberos Voluntarios", "11.1.9.2.08.000 - Obras y Servicios Complementarios"
+            "11.1.9.2.07.000 - Aporte Bomberos Voluntarios", "11.1.9.2.08.000 - Obras y Servicios Complementarios","11.1.9.2.09.001 - Emergencia Hídrica",
         ]
     },
     "11.2.0.0.00.000 - Ingresos No Tributarios": {
         "11.2.1.1.00.000 - Servicios Administrativos": [
-            "11.2.1.1.01.000 - Tasa Administrativa DREI", "11.2.1.1.02.000 - Tasas Administrativas Varias",
+            "11.2.1.1.01.000 - Tasa Administrativa DREI", "11.2.1.1.02.001 - Tasas Administrativas Varias", "11.2.1.1.02.002 - Libre de Deuda", "11.2.1.02.003 - Servicio Atmosférico",
             "11.2.1.2.01.000 - Publicidad Sonora", "11.2.1.2.02.001 - Visado Previo de Planos de Mensura",
             "11.2.1.2.02.002 - Derecho planos de mensura/Subd", "11.2.1.2.02.003 - Permiso de Obra",
             "11.2.1.2.03.000 - Servicios Cloacales y de Control", "11.2.1.2.04.000 - Tasa de Remate",
-            "11.2.1.2.05.000 - Fumigación rural (Desmalezado)", "11.2.1.2.06.000 - Cementerio -Conservación y mantenimiento anual-"
+            "11.2.1.2.05.000 - Fumigación rural (Desmalezado)", "11.2.1.2.06.000 - Cementerio -Conservación y mantenimiento anual-",
+            "11.2.1.3.00.000 - Tasa ASSAL",
+            "11.2.2.0.00.000 - Espectáculos Públicos"
         ],
         "11.2.2.2.00.000 - Derecho Ocupación Vía Pública": [
-            "11.2.2.2.01.000 - Ocupación Dominio Público (Espacio Aéreo)", "11.2.2.2.02.000 - Exhibición de Mercaderías", "11.2.2.2.03.000 - Ocupación de veredas y calles"
+            "11.2.2.2.01.000 - Ocupación Dominio Público (Espacio Aéreo)", "11.2.2.2.02.000 - Exhibición de Mercaderías", "11.2.2.2.03.000 - Ocupación de veredas y calles",
+            "11.2.2.3.00.000 - Cementerio -permiso de Inumaciones y exhumaciones", "11.2.2.4.00.000 - Derecho Construcción-Edificación", "11.2.2.5.00.000 - Derecho Abastecimiento materiales e insumos veterinarios",
+            "11.2.2.6.00.000 - Derecho Empresas Fúnebres"
         ],
         "11.2.2.7.00.000 - Derecho Permisos Generales": [
             "11.2.2.7.01.000 - Derecho Uso de Maquinarias", "11.2.2.7.02.000 - Saneamiento Ambiental",
