@@ -292,23 +292,24 @@ MAPEO_RECURSOS = {
         ],
         "11.2.2.7.00.000 - Derecho Permisos Generales": [
             "11.2.2.7.01.000 - Derecho Uso de Maquinarias", "11.2.2.7.02.000 - Saneamiento Ambiental",
-            "11.2.2.7.03.000 - Derecho de antenas y estructuras", "11.2.2.7.04.000 - Derecho uso de plataforma Terminal", "11.2.2.7.05.000 - Derecho Disposición de residuos"
+            "11.2.2.7.03.000 - Derecho de antenas y estructuras", "11.2.2.7.04.000 - Derecho uso de plataforma Terminal", "11.2.2.7.05.000 - Derecho Disposición de residuos", "11.2.2.7.00.000 - Derechos Varios Cementario"
         ],
         "11.2.5.0.00.000 - Alquileres y Concesiones": ["11.2.5.1.00.000 - Alquiler de Nichos y Panteones", "11.2.5.2.00.000 - Alquiler Loc. Terminal"],
         "11.2.6.0.00.000 - Multas": [
             "11.2.6.1.00.000 - Recargo TGIU Atrasadas", "11.2.6.2.00.000 - Cobro Judicial de Tributos",
             "11.2.6.3.00.000 - Recargo TGIR Atrasadas", "11.2.6.4.00.000 - Recargo TGIS Atrasadas",
-            "11.2.6.5.00.000 - Recargo DREI Atrasados", "11.2.6.6.000 - Faltas de Tránsito",
-            "11.2.6.7.08.000 - Multa por desmalezamiento", "11.2.6.9.01.000 - Recargo Ripio",
+            "11.2.6.5.00.000 - Recargo DREI Atrasados", "11.2.6.6.000 - Actas de Tránsito",
+            "11.2.6.7.00.000 - Recargo por baldío", "11.2.6.9.01.000 - Recargo Ripio",
             "11.2.6.9.02.000 - Recargo Cloacas Atrasadas", "11.2.6.9.03.000 - Recargo Cordón Cuneta atrasado",
-            "11.2.6.9.04.000 - Recargo Pavimento", "11.2.6.9.05.000 - Recargo Sunchalote"
+            "11.2.6.9.04.000 - Recargo Pavimento", "11.2.6.9.06.000 - Recargo Sunchalote"
         ],
         "11.2.9.0.00.000 - Otros Ingresos": [
-            "11.2.9.1.00.000 - Eventos Culturales", "11.2.9.2.00.000 - Estacionamiento Medido",
+            "11.2.9.1.00.000 - Carnavales Sunchalenses", "11.2.9.2.00.000 - Estacionamiento Medido",
             "11.2.9.3.00.000 - Cuota Liceo Municipal", "11.2.9.4.00.000 - Auspicios y Publicidad",
-            "11.2.9.5.00.000 - Otros Ingresos", "11.2.9.5.01.000 - Fondo Acción Vecinal"
+            "11.2.9.5.00.000 - Inscripciones y certificados", "11.2.9.6.00.000 - Eventos culturales", "11.2.9.7.00.000 - Fondo de Acción Vecinal"
         ],
-        "11.4.0.0.00.000 - Venta de bienes y servicios": ["11.4.1.0.00.000 - Venta de Rezago"]
+        "11.4.0.0.00.000 - Venta de bienes y servicios": ["11.4.1.0.00.000 - Venta de Rezago"],
+        "11.5.0.0.00.000 - Ingresos de operación": ["11.5.9.1.00.000 - Exedentes", "11.5.9.2.00.000 - Seguros"]
     },
     "11.6.0.0.00.000 - Renta de la Propiedad": {
         "11.6.1.0.00.000 - Intereses por Préstamos": [
